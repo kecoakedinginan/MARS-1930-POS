@@ -17,7 +17,31 @@
     h1,h2,h3,h4,p{margin:0}.muted{color:var(--muted);font-size:13px}.user{font-size:13px;color:var(--muted)}
     .grid{display:grid;gap:14px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
     .card{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-    .tabs{display:flex;gap:8px;overflow:auto;margin-top:16px;padding-bottom:2px}.tab{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:10px 14px;border-radius:13px;font-weight:800;cursor:pointer;white-space:nowrap}.tab.active{background:rgba(16,185,129,.1);color:var(--primary2);border-color:rgba(16,185,129,.28)}
+    .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:16px;padding:0}
+    .tab{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.88);color:#64748b;font-size:12px;font-weight:750;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
+    .tab:hover{background:#fff;border-color:#a7dccc;color:#047857;box-shadow:0 4px 12px rgba(15,23,42,.045);transform:translateY(-1px)}
+    .tab.active{background:linear-gradient(135deg,#e8f8f2,#f2fbf8);color:#047857;border-color:#a7dfce;box-shadow:inset 0 0 0 1px rgba(16,185,129,.05)}
+    .tab-icon{width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;color:currentColor;opacity:.9}
+    .tab-icon svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .tab-label{overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:900px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:620px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tab{min-height:46px;padding:9px 10px;font-size:11px}}
+
+    .nav-shell{display:flex;align-items:center;gap:12px;margin-top:16px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:17px;box-shadow:0 5px 18px rgba(15,23,42,.045)}
+    .tabs-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+    .tabs-main .tab{min-height:42px;padding:9px 11px;gap:7px;border-radius:11px;font-size:11px;justify-content:center}
+    .tabs-main .tab-icon,.tabs-main .tab-icon svg{width:16px;height:16px;flex-basis:16px}
+    .nav-settings{position:relative;flex:0 0 auto;border-left:1px solid var(--border);padding-left:11px}
+    .settings-trigger{width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--muted)}
+    .settings-trigger svg,.settings-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .settings-trigger:hover,.settings-trigger[aria-expanded="true"],.settings-trigger.active{background:#e8f8f2;color:#047857;border-color:#a7dfce}
+    .settings-popover{position:absolute;right:0;top:calc(100% + 10px);z-index:100;display:flex;gap:7px;padding:9px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 35px rgba(15,23,42,.14)}
+    .settings-popover[hidden]{display:none}
+    .settings-icon-btn{width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:11px;color:var(--muted)}
+    .settings-icon-btn:hover{background:#e8f8f2;border-color:#a7dfce;color:#047857}
+    @media(max-width:1050px){.tabs-main{flex-wrap:wrap}.tabs-main .tab{flex:1 1 auto}}
+    @media(max-width:620px){.nav-shell{align-items:flex-start;padding:8px;gap:8px}.tabs-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tabs-main .tab{justify-content:flex-start;min-width:0;font-size:10px;padding:8px}.nav-settings{padding-left:8px}.settings-trigger{width:38px;height:38px;min-height:38px}.settings-popover{flex-direction:column;right:0}.settings-icon-btn{width:38px;height:38px}}
+
     input,select,textarea{width:100%;border:1px solid var(--border);background:var(--surface2);border-radius:13px;padding:10px 12px;color:var(--text);outline:none;font:inherit}input,select{height:44px}textarea{resize:vertical;min-height:110px}input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(16,185,129,.1)}
     input[type="checkbox"]{width:auto;height:auto;padding:0}.check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
     label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
@@ -62,9 +86,60 @@
     .report-method{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:800}
     .report-method.cash{background:#ecfdf5;color:#047857}.report-method.qris{background:#eff6ff;color:#1d4ed8}.report-method.online{background:#fff7ed;color:#c2410c}
     .report-right{text-align:right}
+    .dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+    .dashboard-filters{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:10px;margin-top:16px}
+    .dashboard-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+    .dashboard-kpi{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
+    .dashboard-kpi-label{font-size:12px;color:var(--muted);font-weight:750}
+    .dashboard-kpi-value{font-size:clamp(20px,2.5vw,27px);font-weight:900;margin-top:7px;letter-spacing:-.5px;overflow-wrap:anywhere}
+    .dashboard-kpi-note{font-size:11px;color:var(--muted);margin-top:5px}
+    .dashboard-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .dashboard-section-title h3{font-size:15px}
+    .dashboard-table{width:100%;border-collapse:collapse;font-size:13px}
+    .dashboard-table th,.dashboard-table td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left}
+    .dashboard-table th{font-size:11px;color:var(--muted);font-weight:850;white-space:nowrap}
+    .dashboard-table tr:last-child td{border-bottom:0}
+    .dashboard-number{text-align:right!important;font-weight:850;white-space:nowrap}
+    .dashboard-rank{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:9px;background:rgba(16,185,129,.1);color:var(--primary2);font-size:11px;font-weight:900}
+    .dashboard-chart-wrap{position:relative;height:280px}
+    .dashboard-payment{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
+    .dashboard-payment-name{font-size:12px;font-weight:800}.dashboard-payment-value{font-size:13px;font-weight:900;white-space:nowrap}
+    .dashboard-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+    .comparison-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45}
+    .comparison-note strong{display:block;color:var(--text);font-size:12px;margin-top:2px}
+    .comparison-positive{color:#059669!important}.comparison-negative{color:#dc2626!important}
+    .dashboard-compare-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dashboard-compare-legend span{display:inline-flex;align-items:center;gap:6px}.dashboard-compare-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+    .top-products-table{min-width:440px}
+    .product-search-layout{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:14px}
+    .product-search-box{display:flex;gap:8px;align-items:end}.product-search-box>div{flex:1;min-width:0;position:relative}
+    .product-search-dropdown{display:none;position:absolute;z-index:50;top:calc(100% + 7px);left:0;right:0;max-height:360px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:13px;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:6px}
+    .product-search-dropdown.open{display:block}.product-search-group-title{padding:9px 10px 5px;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--primary2);background:var(--surface2);border-radius:8px;margin-top:5px}
+    .product-search-option{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);min-height:0;font-size:12px;font-weight:750}.product-search-option:hover,.product-search-option:focus{background:var(--surface2);outline:none}.product-search-option small{font-size:10px;color:var(--muted);font-weight:600}.product-search-empty{padding:14px 10px;color:var(--muted);font-size:12px}
+    .product-selected-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .product-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);font-size:12px;font-weight:800}
+    .product-chip button{min-height:24px;width:24px;padding:0;border-radius:8px;background:#fee2e2;color:#b91c1c}
+    .product-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+    .product-metric{padding:15px;border:1px solid var(--border);border-radius:16px;background:var(--surface2);min-width:0}
+    .product-metric strong{display:block;font-size:22px;margin-top:6px;overflow-wrap:anywhere}
+    @media(max-width:820px){.product-search-layout{grid-template-columns:1fr}.product-metric-grid{grid-template-columns:1fr 1fr}}
+    .category-analysis-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+    .highlight-size-control{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:7px 10px}.highlight-size-control label{margin:0;white-space:nowrap;font-size:12px}.highlight-size-control select{min-width:100px;padding:7px 9px}
+    .category-analysis-kpis[data-size="small"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.category-analysis-kpis[data-size="small"] .category-analysis-card{padding:10px;border-radius:13px}.category-analysis-kpis[data-size="small"] .category-analysis-value{font-size:clamp(16px,1.7vw,20px)}
+    .category-analysis-kpis[data-size="medium"]{grid-template-columns:repeat(4,minmax(0,1fr))}.category-analysis-kpis[data-size="large"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.category-analysis-kpis[data-size="large"] .category-analysis-card{padding:22px}.category-analysis-kpis[data-size="large"] .category-analysis-value{font-size:clamp(25px,3vw,34px)}
+    @media(max-width:820px){.category-analysis-kpis[data-size="small"],.category-analysis-kpis[data-size="medium"]{grid-template-columns:repeat(2,minmax(0,1fr))}.category-analysis-kpis[data-size="large"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .category-analysis-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
+    .category-analysis-value{font-size:clamp(19px,2.3vw,26px);font-weight:900;margin-top:7px;overflow-wrap:anywhere}
+    .category-bar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;min-width:65px}.category-bar span{display:block;height:100%;border-radius:99px;background:#059669}
+    @media(max-width:820px){.category-analysis-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.category-analysis-kpis{grid-template-columns:1fr 1fr}}
 
     @media(max-width:900px){.payment-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.payment-filter-grid{grid-template-columns:1fr 1fr}}
-    @media(max-width:820px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.row{flex-direction:column;align-items:stretch}.row>*{width:100%}.item{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start;width:100%}.actions button{flex:1}.wrap{padding:10px}.top{border-radius:18px}.chart-wrap{height:260px}}
+    @media(max-width:820px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.row{flex-direction:column;align-items:stretch}.row>*{width:100%}.item{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start;width:100%}.actions button{flex:1}.wrap{padding:10px}.top{border-radius:18px}.chart-wrap{height:260px}}
+  
+  .category-ranking-row{cursor:pointer;transition:background .15s}.category-ranking-row:hover{background:rgba(5,150,105,.06)}.category-expand-icon{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;margin-right:8px;border-radius:6px;background:rgba(5,150,105,.1);color:#059669;font-weight:900}.category-products-row>td{padding:0!important;border-bottom:1px solid var(--border)}.category-products-panel{padding:12px 14px 16px 42px;background:var(--surface2);border-radius:0 0 10px 10px}.category-products-title{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px}.category-products-table{min-width:390px!important;background:transparent}.category-products-table th,.category-products-table td{padding:9px 8px!important}
+  
+    .insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.insight-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}.insight-value{font-size:clamp(20px,2.5vw,28px);font-weight:900;margin-top:7px}.insight-muted{font-size:12px;color:var(--muted);margin-top:5px}.insight-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0}.insight-toolbar>div{min-width:150px;flex:1}.insight-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.insight-chart{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}.insight-chart .dashboard-chart-wrap{height:260px}.insight-chart.full{grid-column:1/-1}.insight-table{width:100%;border-collapse:collapse;font-size:13px}.insight-table th,.insight-table td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left}.insight-table th{font-size:11px;color:var(--muted)}.target-row{display:grid;grid-template-columns:1.2fr 1fr 1.5fr 130px;gap:12px;align-items:center;padding:13px;border-bottom:1px solid var(--border)}.target-progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}.target-progress span{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b);border-radius:99px}.target-input{max-width:150px}@media(max-width:820px){.insight-chart-grid{grid-template-columns:1fr}.insight-chart.full{grid-column:auto}.insight-grid{grid-template-columns:1fr 1fr}.target-row{grid-template-columns:1fr 1fr}.target-row .target-progress-wrap{grid-column:1/-1}}@media(max-width:520px){.insight-grid{grid-template-columns:1fr 1fr}.target-row{grid-template-columns:1fr 1fr}}
+
   </style>
 </head>
 <body>
@@ -87,16 +162,63 @@
         <div style="display:flex;gap:10px;align-items:center"><span id="adminEmail" class="user"></span><button class="secondary" type="button" onclick="signOut()">Keluar</button></div>
       </header>
 
-      <div class="tabs">
-        <button id="tabBtnOutlets" class="tab active" type="button" onclick="showTab('outlets')">Outlet</button>
-        <button id="tabBtnCashiers" class="tab" type="button" onclick="showTab('cashiers')">Manajemen Kasir</button>
-        <button id="tabBtnCategories" class="tab" type="button" onclick="showTab('categories')">Kategori</button>
-        <button id="tabBtnMenu" class="tab" type="button" onclick="showTab('menu')">Menu</button>
-        <button id="tabBtnReports" class="tab" type="button" onclick="showTab('reports')">Laporan</button>
-        <button id="tabBtnSettings" class="tab" type="button" onclick="showTab('settings')">Pengaturan Global</button>
-      </div>
+      <nav class="nav-shell" aria-label="Navigasi Admin"><div class="tabs-main"><button id="tabBtnDashboard" class="tab active" type="button" onclick="showTab('dashboard')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg></span><span class="tab-label">Dashboard</span></button><button id="tabBtnOutlets" class="tab" type="button" onclick="showTab('outlets')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 9h.01M15 9h.01"/></svg></span><span class="tab-label">Outlet</span></button><button id="tabBtnReports" class="tab" type="button" onclick="showTab('reports')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/></svg></span><span class="tab-label">Laporan</span></button><button id="tabBtnProductSearch" class="tab" type="button" onclick="showTab('productsearch')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/><path d="M8 10h6M11 7v6"/></svg></span><span class="tab-label">Pencarian Produk</span></button><button id="tabBtnApc" class="tab" type="button" onclick="showTab('apc')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></span><span class="tab-label">Analisis APC</span></button><button id="tabBtnTargets" class="tab" type="button" onclick="showTab('targets')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="m14 10 6-6"/></svg></span><span class="tab-label">Target Penjualan</span></button><button id="tabBtnUnsold" class="tab" type="button" onclick="showTab('unsold')"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="m3.5 7.8 8.5 4.4 8.5-4.4"/><path d="M12 21v-8.8"/><path d="m8 5 8.5 4.5"/></svg></span><span class="tab-label">Produk Tidak Laku</span></button></div><div class="nav-settings"><button id="tabBtnSettings" class="settings-trigger" type="button" aria-label="Pengaturan" title="Pengaturan" aria-expanded="false" onclick="toggleSettingsMenu(event)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9L16 21h-8l-.3-2.1a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9L8 3h8l.3 2.1a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8l1.4 1.1-1.4 2.4-1.7-.6"/></svg></button><div id="settingsMenu" class="settings-popover" hidden><button type="button" class="settings-icon-btn" aria-label="Manajemen Kasir" title="Manajemen Kasir" onclick="showTab('cashiers');closeSettingsMenu()"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button type="button" class="settings-icon-btn" aria-label="Kategori" title="Kategori" onclick="showTab('categories');closeSettingsMenu()"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></button><button type="button" class="settings-icon-btn" aria-label="Menu" title="Menu" onclick="showTab('menu');closeSettingsMenu()"><svg viewBox="0 0 24 24"><path d="M3 3v7a4 4 0 0 0 4 4h1V3"/><path d="M6 3v18"/><path d="M16 3v18"/><path d="M16 3c3 2 4 5 4 8h-4"/></svg></button><button type="button" class="settings-icon-btn" aria-label="Pengaturan Global" title="Pengaturan Global" onclick="showTab('settings');closeSettingsMenu()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9L16 21h-8l-.3-2.1a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9L8 3h8l.3 2.1a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8l1.4 1.1-1.4 2.4-1.7-.6"/></svg></button></div></div></nav>
 
-      <section id="tab-outlets" class="card">
+      <section id="tab-dashboard" class="card" style="background:transparent;border:0;box-shadow:none;padding:0;margin-top:16px">
+        <div class="dashboard-head">
+          <div><h2 style="font-size:22px">Business Overview</h2><p class="muted" style="margin-top:5px">Pantau kondisi penjualan MARS-1930 dalam satu tampilan.</p></div>
+          <span class="pill">MARS-1930 · BUSINESS DASHBOARD</span>
+        </div>
+        <div class="card" style="margin-top:14px;box-shadow:none;background:var(--surface2)">
+          <div class="dashboard-filters">
+            <div><label>Periode</label><select id="dashboardPeriod" onchange="handleDashboardPeriodChange()"><option value="today">Hari ini</option><option value="7days">7 hari terakhir</option><option value="month" selected>Bulan ini</option><option value="custom">Pilih tanggal</option></select></div>
+            <div><label>Outlet</label><select id="dashboardOutlet" onchange="loadDashboard()"><option value="">Semua outlet</option></select></div>
+            <div><label>Tanggal mulai</label><input id="dashboardStart" type="date" onchange="dashboardCustomDateChanged()" disabled></div>
+            <div><label>Tanggal akhir</label><input id="dashboardEnd" type="date" onchange="dashboardCustomDateChanged()" disabled></div>
+          </div>
+          <p class="hint" style="margin-top:9px">Semua angka dan grafik mengikuti filter periode dan outlet.</p>
+        </div>
+        <div class="dashboard-kpis">
+          <div class="dashboard-kpi"><div class="dashboard-kpi-label">Total Omzet</div><div class="dashboard-kpi-value" id="dashboardRevenue">Rp 0</div><div class="comparison-note" id="dashboardRevenueCompare">Dibandingkan periode sebelumnya</div></div>
+          <div class="dashboard-kpi"><div class="dashboard-kpi-label">Total Transaksi</div><div class="dashboard-kpi-value" id="dashboardTransactions">0</div><div class="comparison-note" id="dashboardTransactionsCompare">Dibandingkan periode sebelumnya</div></div>
+          <div class="dashboard-kpi"><div class="dashboard-kpi-label">Produk Terjual</div><div class="dashboard-kpi-value" id="dashboardProducts">0 pcs</div><div class="comparison-note" id="dashboardProductsCompare">Dibandingkan periode sebelumnya</div></div>
+          <div class="dashboard-kpi"><div class="dashboard-kpi-label">Outlet Aktif</div><div class="dashboard-kpi-value" id="dashboardOutlets">0</div><div class="comparison-note" id="dashboardOutletsCompare">Outlet aktif pada sistem</div></div>
+        </div>
+        <div class="grid grid2" style="margin-top:14px">
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Tren Penjualan</h3><div class="dashboard-compare-legend"><span><i class="dashboard-compare-dot" style="background:#059669"></i>Periode ini</span><span><i class="dashboard-compare-dot" style="background:#a7dfb7"></i>Periode sebelumnya</span></div></div><div class="dashboard-chart-wrap"><canvas id="dashboardSalesChart"></canvas></div></div>
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Performa Outlet</h3><div class="dashboard-compare-legend"><span><i class="dashboard-compare-dot" style="background:#059669"></i>Periode ini</span><span><i class="dashboard-compare-dot" style="background:#a7dfb7"></i>Sebelumnya</span></div></div><div class="dashboard-chart-wrap"><canvas id="dashboardOutletChart"></canvas></div></div>
+        </div>
+        <div class="grid grid2" style="margin-top:14px">
+          <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Produk Paling Laku</h3><span class="pill">Top 5</span></div><div class="report-table-wrap"><table class="dashboard-table top-products-table"><thead><tr><th style="width:42px">#</th><th>Produk</th><th>Kategori</th><th class="dashboard-number">Jumlah</th></tr></thead><tbody id="dashboardTopProducts"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
+          <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Uang Masuk per Pembayaran</h3><span class="pill">Channel</span></div><div id="dashboardPayments" class="grid" style="gap:8px"><div class="dashboard-empty">Memuat data...</div></div></div>
+        </div>
+        <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Ringkasan Outlet</h3><span class="pill">Sesuai Filter</span></div><div class="report-table-wrap"><table class="dashboard-table"><thead><tr><th>Outlet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">Omzet</th></tr></thead><tbody id="dashboardOutletSummary"><tr><td colspan="3" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
+
+        <div class="dashboard-head" style="margin-top:24px;align-items:center">
+          <div><h2 style="font-size:20px">Analisis Penjualan per Kategori</h2><p class="muted" style="margin-top:4px">Kontribusi omzet dan jumlah produk terjual mengikuti filter Dashboard.</p></div>
+          <div class="highlight-size-control"><label for="categoryHighlightSize">Ukuran Highlight</label><select id="categoryHighlightSize" onchange="resizeCategoryHighlights(this.value)"><option value="small">Kecil</option><option value="medium" selected>Sedang</option><option value="large">Besar</option></select></div>
+        </div>
+        <div class="category-analysis-kpis" id="categoryAnalysisKpis" data-size="medium">
+          <div class="category-analysis-card"><div class="dashboard-kpi-label">Total Omzet Kategori</div><div class="category-analysis-value" id="categoryRevenue">Rp 0</div></div>
+          <div class="category-analysis-card"><div class="dashboard-kpi-label">Total Produk Terjual</div><div class="category-analysis-value" id="categoryQty">0 pcs</div></div>
+          <div class="category-analysis-card"><div class="dashboard-kpi-label">Kategori Terlaris</div><div class="category-analysis-value" id="categoryTopName">-</div><div class="dashboard-kpi-note" id="categoryTopShare">Belum ada data</div></div>
+          <div class="category-analysis-card"><div class="dashboard-kpi-label">Kontribusi Top 3</div><div class="category-analysis-value" id="categoryTop3">0%</div><div class="dashboard-kpi-note">Dari total omzet kategori</div></div>
+        </div>
+        <div class="grid grid2" style="margin-top:14px">
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Distribusi Penjualan per Kategori</h3><span class="pill">Omzet</span></div><div class="dashboard-chart-wrap"><canvas id="categoryDonutChart"></canvas></div></div>
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Tren Penjualan per Kategori</h3><span class="pill">Omzet Harian</span></div><div class="dashboard-chart-wrap"><canvas id="categoryTrendChart"></canvas></div></div>
+        </div>
+        <div class="grid grid2" style="margin-top:14px">
+          <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Ranking Kategori</h3><span class="pill">Peringkat</span></div><div class="report-table-wrap"><table class="dashboard-table" style="min-width:440px"><thead><tr><th>#</th><th>Kategori</th><th class="dashboard-number">Jumlah Terjual</th><th>Kontribusi Omzet</th></tr></thead><tbody id="categoryRanking"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
+          <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Detail Omzet per Kategori</h3><span class="pill">Rincian</span></div><div class="report-table-wrap"><table class="dashboard-table" style="min-width:540px"><thead><tr><th>Kategori</th><th class="dashboard-number">Periode Ini</th><th class="dashboard-number">Sebelumnya</th><th class="dashboard-number">Perubahan</th></tr></thead><tbody id="categoryRevenueTable"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="dashboard-section-title"><div><h3>Ringkasan Penjualan per Pekan</h3><p class="muted" style="margin-top:4px">Pembagian tanggal 1–7, 8–14, 15–21, 22–28, dan 29–akhir bulan.</p></div><span class="pill" id="weeklySummaryMonth">Per bulan</span></div>
+          <div class="report-table-wrap"><table class="dashboard-table" style="min-width:680px"><thead><tr><th>Periode</th><th class="dashboard-number">Omzet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">Produk Terjual</th><th class="dashboard-number">Perubahan Omzet</th></tr></thead><tbody id="dashboardWeeklySummary"><tr><td colspan="5" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="tab-outlets" class="card hidden">
         <div class="section-title"><div><h2>Outlet</h2><p class="muted">Data outlet bersifat per outlet.</p></div></div>
         <div class="card" style="box-shadow:none;margin-top:14px;background:var(--surface2)">
           <div class="grid grid3">
@@ -218,6 +340,57 @@
         <div id="menuList" class="list"></div>
       </section>
 
+      <section id="tab-productsearch" class="card hidden" style="background:transparent;border:0;box-shadow:none;padding:0;margin-top:16px">
+        <div class="dashboard-head"><div><h2 style="font-size:22px">Analisis Produk</h2><p class="muted" style="margin-top:5px">Cari produk, pantau pertumbuhan, dan bandingkan hingga 3 produk sekaligus.</p></div><span class="pill">PRODUCT ANALYTICS</span></div>
+        <div class="card" style="margin-top:14px;box-shadow:none;background:var(--surface2)">
+          <div class="dashboard-filters">
+            <div><label>Periode</label><select id="productPeriod" onchange="handleProductPeriodChange()"><option value="today">Hari ini</option><option value="7days">7 hari terakhir</option><option value="month" selected>Bulan ini</option><option value="custom">Pilih tanggal</option></select></div>
+            <div><label>Outlet</label><select id="productOutlet" onchange="loadProductAnalytics()"><option value="">Semua outlet</option></select></div>
+            <div><label>Tanggal mulai</label><input id="productStart" type="date" onchange="productCustomDateChanged()" disabled></div>
+            <div><label>Tanggal akhir</label><input id="productEnd" type="date" onchange="productCustomDateChanged()" disabled></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="product-search-layout">
+            <div><label for="productSearchInput">Cari nama produk</label><div class="product-search-box"><div><input id="productSearchInput" type="search" placeholder="Ketik nama produk..." autocomplete="off" oninput="handleProductSearchInput()" onfocus="handleProductSearchInput()" onkeydown="handleProductSearchKeydown(event)" aria-controls="productSearchDropdown" aria-expanded="false"><div id="productSearchDropdown" class="product-search-dropdown" role="listbox"></div></div><button class="primary" type="button" onclick="addProductToComparison()">Tambah</button></div><p class="hint" style="margin-top:7px">Produk dikelompokkan berdasarkan kategori. Pilih maksimal 3 produk untuk dibandingkan.</p></div>
+            <div><label>Produk yang dianalisis</label><div id="productSelectedList" class="product-selected-list"><span class="muted">Belum ada produk dipilih.</span></div></div>
+          </div>
+        </div>
+        <div class="product-metric-grid">
+          <div class="product-metric"><span class="dashboard-kpi-label">Jumlah Terjual</span><strong id="productTotalQty">0 pcs</strong><div class="comparison-note" id="productQtyCompare">Pilih produk untuk melihat data</div></div>
+          <div class="product-metric"><span class="dashboard-kpi-label">Total Omzet</span><strong id="productTotalRevenue">Rp 0</strong><div class="comparison-note" id="productRevenueCompare">Pilih produk untuk melihat data</div></div>
+          <div class="product-metric"><span class="dashboard-kpi-label">Rata-rata per Transaksi</span><strong id="productAverageQty">0 pcs</strong><div class="comparison-note">Jumlah terjual dibagi transaksi produk</div></div>
+        </div>
+        <div class="grid grid2" style="margin-top:14px">
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Grafik Pertumbuhan Produk</h3><span class="pill">Harian</span></div><div class="dashboard-chart-wrap"><canvas id="productGrowthChart"></canvas></div></div>
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Komparasi Periode</h3><span class="pill">Periode ini vs sebelumnya</span></div><div class="report-table-wrap"><table class="dashboard-table" style="min-width:420px"><thead><tr><th>Produk</th><th class="dashboard-number">Periode ini</th><th class="dashboard-number">Sebelumnya</th><th class="dashboard-number">Perubahan</th></tr></thead><tbody id="productPeriodComparison"><tr><td colspan="4" class="dashboard-empty">Pilih produk untuk melihat komparasi.</td></tr></tbody></table></div></div>
+        </div>
+        <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Komparasi Antarproduk</h3><span class="pill">Maksimal 3 produk</span></div><div class="report-table-wrap"><table class="dashboard-table" style="min-width:540px"><thead><tr><th>Produk</th><th class="dashboard-number">Jumlah Terjual</th><th class="dashboard-number">Omzet</th><th class="dashboard-number">Transaksi</th></tr></thead><tbody id="productCompareTable"><tr><td colspan="4" class="dashboard-empty">Pilih 2–3 produk untuk membandingkan.</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="tab-unsold" class="card hidden" style="margin-top:16px">
+        <div class="dashboard-head"><div><h2>Analisis Produk Tidak Laku</h2><p class="muted">Menu aktif yang belum terjual pada periode pilihan.</p></div></div>
+        <div class="insight-toolbar"><div><label>Periode tanpa penjualan</label><select id="unsoldDays" onchange="loadUnsoldAnalysis()"><option value="7">7 hari</option><option value="14" selected>14 hari</option><option value="30">30 hari</option></select></div><div><label>Outlet</label><select id="unsoldOutlet" onchange="loadUnsoldAnalysis()"><option value="">Semua outlet</option></select></div></div>
+        <div class="insight-grid"><div class="insight-card"><div class="dashboard-kpi-label">Produk tidak terjual</div><div class="insight-value" id="unsoldCount">-</div></div><div class="insight-card"><div class="dashboard-kpi-label">Produk aktif dianalisis</div><div class="insight-value" id="unsoldTotal">-</div></div><div class="insight-card"><div class="dashboard-kpi-label">Periode pemeriksaan</div><div class="insight-value" id="unsoldPeriod">14 hari</div></div></div>
+        <div class="insight-chart-grid"><div class="insight-chart full"><div class="dashboard-section-title"><h3>Produk dengan Hari Terlama Tanpa Penjualan</h3><span class="pill">Top 10</span></div><div class="dashboard-chart-wrap"><canvas id="unsoldChart"></canvas></div></div></div>
+        <details class="card" style="box-shadow:none"><summary style="cursor:pointer;font-weight:700">Lihat detail daftar produk</summary><div class="report-table-wrap"><table class="insight-table"><thead><tr><th>Produk</th><th>Kategori</th><th>Terakhir terjual</th><th>Hari tanpa penjualan</th></tr></thead><tbody id="unsoldRows"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></details>
+      </section>
+      <section id="tab-apc" class="card hidden" style="margin-top:16px">
+        <div class="dashboard-head"><div><h2>Analisis Nilai Transaksi (APC)</h2><p class="muted">Rata-rata omzet per transaksi, dibandingkan dengan periode sebelumnya.</p></div></div>
+        <div class="insight-toolbar"><div><label>Periode</label><select id="apcPeriod" onchange="loadApcAnalysis()"><option value="month" selected>Bulan ini vs bulan lalu</option><option value="7days">7 hari vs 7 hari sebelumnya</option><option value="30days">30 hari vs 30 hari sebelumnya</option></select></div><div><label>Outlet</label><select id="apcOutlet" onchange="loadApcAnalysis()"><option value="">Semua outlet</option></select></div></div>
+        <div class="insight-grid"><div class="insight-card"><div class="dashboard-kpi-label">APC periode ini</div><div class="insight-value" id="apcCurrent">Rp 0</div><div class="insight-muted" id="apcChange">-</div></div><div class="insight-card"><div class="dashboard-kpi-label">APC sebelumnya</div><div class="insight-value" id="apcPrevious">Rp 0</div></div><div class="insight-card"><div class="dashboard-kpi-label">Total transaksi</div><div class="insight-value" id="apcTransactions">0</div></div></div>
+        <div class="insight-chart-grid"><div class="insight-chart full"><div class="dashboard-section-title"><h3>Perbandingan APC Antar-Outlet</h3></div><div class="dashboard-chart-wrap"><canvas id="apcOutletChart"></canvas></div></div></div>
+        <details class="card" style="box-shadow:none"><summary style="cursor:pointer;font-weight:700">Lihat detail transaksi per outlet</summary><div class="report-table-wrap"><table class="insight-table"><thead><tr><th>Outlet</th><th>Transaksi</th><th>Omzet</th><th>APC</th></tr></thead><tbody id="apcOutletRows"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></details>
+      </section>
+      <section id="tab-targets" class="card hidden" style="margin-top:16px">
+        <div class="dashboard-head"><div><h2>Target Penjualan Outlet</h2><p class="muted">Atur target omzet bulanan dan pantau proyeksi pencapaian.</p></div></div>
+        <div class="insight-toolbar"><div><label>Bulan target</label><input id="targetMonth" type="month" onchange="loadSalesTargets()"></div><button class="primary" type="button" onclick="saveSalesTargets()">Simpan Target</button></div>
+        <div class="insight-grid"><div class="insight-card"><div class="dashboard-kpi-label">Total Target</div><div class="insight-value" id="targetTotal">Rp 0</div></div><div class="insight-card"><div class="dashboard-kpi-label">Realisasi Bulan Ini</div><div class="insight-value" id="targetActual">Rp 0</div></div><div class="insight-card"><div class="dashboard-kpi-label">Proyeksi Akhir Bulan</div><div class="insight-value" id="targetForecast">Rp 0</div><div class="insight-muted" id="targetForecastNote">-</div></div></div>
+        <div class="insight-chart-grid"><div class="insight-chart full"><div class="dashboard-section-title"><h3>Realisasi vs Target per Outlet</h3></div><div class="dashboard-chart-wrap"><canvas id="targetOutletChart"></canvas></div></div></div>
+        <div class="card" style="box-shadow:none"><div class="dashboard-section-title"><h3>Atur Target dan Lihat Rincian</h3></div><div id="targetOutletRows"><div class="dashboard-empty">Memuat data...</div></div></div>
+        <p class="hint" style="margin-top:10px">Catatan: target disimpan di browser/perangkat ini (tanpa mengubah database). Gunakan perangkat yang sama untuk mengedit target.</p>
+      </section>
+
       <section id="tab-reports" class="card hidden">
         <div class="section-title"><div><h2>Laporan</h2><p class="muted">Laporan operasional dari data transaksi Supabase.</p></div><button class="secondary" type="button" onclick="exportReportXlsx()">Export Excel</button></div>
         <div class="card" style="box-shadow:none;margin-top:14px;background:var(--surface2)">
@@ -258,9 +431,9 @@
           <div class="card chart-card" style="margin-top:0"><div class="section-title"><h3>Penjualan Tiap Outlet</h3><span class="pill">Line</span></div><div class="chart-wrap"><canvas id="outletLineChart"></canvas></div><p class="hint" style="margin-top:6px">Perbandingan omzet antar-outlet sesuai filter.</p></div>
         </div>
 
-        <div class="card chart-card" style="margin-top:14px">
+        <div class="card" style="margin-top:14px">
           <div class="section-title"><div><h3>Produk Terlaris</h3><p class="muted">Jumlah produk terjual dari rincian transaksi yang terfilter.</p></div><span class="pill">Top 5 Produk</span></div>
-          <div class="chart-wrap" style="height:270px"><canvas id="productBarChart"></canvas></div>
+          <div class="report-table-wrap"><table class="dashboard-table top-products-table"><thead><tr><th style="width:42px">#</th><th>Produk</th><th>Kategori</th><th class="dashboard-number">Jumlah Laku</th></tr></thead><tbody id="reportTopProducts"><tr><td colspan="4" class="dashboard-empty">Belum ada data produk.</td></tr></tbody></table></div>
         </div>
 
         <div class="card" style="margin-top:14px;box-shadow:none;background:var(--surface2)">
@@ -564,20 +737,54 @@
     finally{if(btn)btn.disabled=false}
   }
 
+
+  function toggleSettingsMenu(event){
+    if(event) event.stopPropagation();
+    const menu=document.getElementById('settingsMenu');
+    const trigger=document.getElementById('tabBtnSettings');
+    if(!menu||!trigger)return;
+    const opening=menu.hidden;
+    menu.hidden=!opening;
+    trigger.setAttribute('aria-expanded',String(opening));
+  }
+  function closeSettingsMenu(){
+    const menu=document.getElementById('settingsMenu');
+    const trigger=document.getElementById('tabBtnSettings');
+    if(menu)menu.hidden=true;
+    if(trigger)trigger.setAttribute('aria-expanded','false');
+  }
+  document.addEventListener('click',function(event){
+    const wrap=document.querySelector('.nav-settings');
+    if(wrap&&!wrap.contains(event.target))closeSettingsMenu();
+  });
+
   function showTab(tab){
-    ['outlets','cashiers','categories','menu','reports','settings'].forEach(x=>{
+    ['dashboard','outlets','cashiers','categories','menu','productsearch','unsold','apc','targets','reports','settings'].forEach(x=>{
       const p=document.getElementById('tab-'+x); const b=document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1));
-      if(p)p.classList.toggle('hidden',x!==tab); if(b)b.classList.toggle('active',x===tab);
+      if(p)p.classList.toggle('hidden',x!==tab); if(b && x!=='settings')b.classList.toggle('active',x===tab);
     });
+    if(tab==='dashboard'){populateDashboardOutlet();loadDashboard();}
     if(tab==='cashiers'){populateCashierOutlet();loadCashiers();}
     if(tab==='categories')renderCategories();
     if(tab==='menu'){renderMenu();loadCategoriesForMenu();}
+    if(tab==='productsearch'){populateProductOutlet();populateProductSearchOptions();loadProductAnalytics();}
+    if(tab==='unsold'){populateInsightOutlets('unsoldOutlet');loadUnsoldAnalysis();}
+    if(tab==='apc'){populateInsightOutlets('apcOutlet');loadApcAnalysis();}
+    if(tab==='targets'){initTargetMonth();loadSalesTargets();}
     if(tab==='reports'){populateReportOutlet();loadReports();}
+    const settingsTrigger=document.getElementById('tabBtnSettings'); if(settingsTrigger)settingsTrigger.classList.toggle('active',['cashiers','categories','menu','settings'].includes(tab));
     if(tab==='settings')loadGlobalSettings();
   }
   async function loadAll(){
+    initCategoryHighlightSize();
     await Promise.all([loadOutlets(),loadCategories(),loadMenuItems(),loadGlobalSettings()]);
     populateReportOutlet(); renderOutlets(); renderCategories(); renderMenu(); loadCategoriesForMenu();
+    populateDashboardOutlet();
+    const initialRange=dashboardDateRange();
+    document.getElementById('productStart').value=initialRange.start;document.getElementById('productEnd').value=initialRange.end;
+    document.getElementById('dashboardStart').value=initialRange.start;
+    document.getElementById('dashboardEnd').value=initialRange.end;
+    showTab('dashboard');
   }
   async function loadOutlets(){const {data,error}=await sb.from('outlets').select('*').order('created_at',{ascending:true});if(error){notify(error.message,'err');return}outlets=data||[]}
   async function loadCategories(){const {data,error}=await sb.from('categories').select('*').order('created_at',{ascending:true});if(error){notify(error.message,'err');return}categories=data||[]}
@@ -1007,8 +1214,335 @@
     }
   }
 
+  let dashboardSalesChart = null, dashboardOutletChart = null;
+  let categoryDonutChart = null, categoryTrendChart = null;
+  let categoryProductDetails = [];
+  function toggleCategoryProducts(index){
+    const detail=document.getElementById('category-products-'+index);
+    const button=document.getElementById('category-toggle-'+index);
+    if(!detail||!button)return;
+    const opening=detail.classList.contains('hidden');
+    detail.classList.toggle('hidden',!opening);
+    button.textContent=opening?'−':'+';
+    button.setAttribute('aria-expanded',opening?'true':'false');
+  }
+  function resizeCategoryHighlights(size){
+    const allowed=['small','medium','large'];const value=allowed.includes(size)?size:'medium';
+    const grid=document.getElementById('categoryAnalysisKpis');if(grid)grid.dataset.size=value;
+    try{localStorage.setItem('marsCategoryHighlightSize',value)}catch(e){}
+  }
+  function initCategoryHighlightSize(){
+    let value='medium';try{value=localStorage.getItem('marsCategoryHighlightSize')||'medium'}catch(e){}
+    const control=document.getElementById('categoryHighlightSize');if(control)control.value=value;resizeCategoryHighlights(value);
+  }
+  let dashboardRows = [], dashboardPreviousRows = [];
+  let selectedProductIds = [], productGrowthChart = null, selectedProductCandidateId = null;
+  function populateDashboardOutlet(){
+    const el=document.getElementById('dashboardOutlet');if(!el)return;
+    const current=el.value;
+    el.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>`<option value="${o.id}">${esc(o.name)} (${esc(o.code)})</option>`).join('');
+    if(outlets.some(o=>o.id===current))el.value=current;
+  }
+  function localDateInput(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
+  function dashboardDateRange(){
+    const period=document.getElementById('dashboardPeriod')?.value||'month';
+    const now=new Date();const today=localDateInput(now);let start=today,end=today;
+    if(period==='7days'){const d=new Date(now);d.setDate(d.getDate()-6);start=localDateInput(d)}
+    else if(period==='month'){start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1))}
+    else if(period==='custom'){start=document.getElementById('dashboardStart').value||today;end=document.getElementById('dashboardEnd').value||today}
+    return {start,end};
+  }
+  function shiftDateInput(value,days){const d=new Date(value+'T00:00:00');d.setDate(d.getDate()+days);return localDateInput(d)}
+  function previousDashboardDateRange(start,end){
+    const period=document.getElementById('dashboardPeriod')?.value||'month';
+    if(period==='month'){
+      const a=new Date(start+'T00:00:00');const b=new Date(end+'T00:00:00');
+      const prevStart=new Date(a.getFullYear(),a.getMonth()-1,1);
+      const lastDay=new Date(a.getFullYear(),a.getMonth(),0).getDate();
+      const prevEnd=new Date(prevStart.getFullYear(),prevStart.getMonth(),Math.min(b.getDate(),lastDay));
+      return {start:localDateInput(prevStart),end:localDateInput(prevEnd)};
+    }
+    const a=new Date(start+'T00:00:00'),b=new Date(end+'T00:00:00');
+    const days=Math.max(1,Math.round((b-a)/86400000)+1);
+    return {start:shiftDateInput(start,-days),end:shiftDateInput(end,-days)};
+  }
+  async function fetchDashboardRows(start,end,outletId){
+    let query=sb.from('transactions').select('id,outlet_id,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});
+    if(outletId)query=query.eq('outlet_id',outletId);
+    if(start)query=query.gte('created_at',start+'T00:00:00');
+    if(end)query=query.lt('created_at',end+'T23:59:59.999');
+    const {data,error}=await query;if(error)throw error;
+    const rows=data||[],ids=rows.map(r=>r.id).filter(Boolean);let items=[];
+    if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error)throw result.error;items=result.data||[]}
+    const byTrx={};items.forEach(item=>{const id=item.transaction_id??item.transactionId??item.trx_id;if(id===undefined||id===null)return;(byTrx[id] ||= []).push(normalizeReportItem(item))});
+    return rows.map(r=>({...r,items:byTrx[r.id]||[]}));
+  }
+  function comparisonMarkup(current,previous,formatter=(v)=>Number(v).toLocaleString('id-ID')){
+    const delta=current-previous;const pct=previous?delta/previous*100:(current?100:0);const cls=delta>0?'comparison-positive':delta<0?'comparison-negative':'';const sign=delta>0?'+':'';
+    return `Sebelumnya: <strong>${formatter(previous)}</strong><strong class="${cls}">${sign}${pct.toFixed(1)}% ${delta>0?'naik':delta<0?'turun':'tetap'}</strong>`;
+  }
+  function handleDashboardPeriodChange(){
+    const custom=document.getElementById('dashboardPeriod').value==='custom';
+    const range=dashboardDateRange();
+    document.getElementById('dashboardStart').disabled=!custom;
+    document.getElementById('dashboardEnd').disabled=!custom;
+    if(!custom){document.getElementById('dashboardStart').value=range.start;document.getElementById('dashboardEnd').value=range.end}
+    else if(!document.getElementById('dashboardStart').value){document.getElementById('dashboardStart').value=range.start;document.getElementById('dashboardEnd').value=range.end}
+    loadDashboard();
+  }
+  function dashboardCustomDateChanged(){if(document.getElementById('dashboardPeriod').value==='custom')loadDashboard()}
+  function aggregateTopProducts(rows){
+    const totals=new Map();
+    rows.forEach(r=>(r.items||[]).forEach(item=>{
+      const name=String(item.name||'Produk');const category=String(item.category||'-');
+      const key=name+'\u0000'+category;
+      const current=totals.get(key)||{name,category,qty:0};current.qty+=Number(item.qty||0);totals.set(key,current);
+    }));
+    return [...totals.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'id')).slice(0,5);
+  }
+  function renderTopProductsTable(targetId,rows){
+    const el=document.getElementById(targetId);if(!el)return;
+    const top=aggregateTopProducts(rows);
+    el.innerHTML=top.length?top.map((x,i)=>`<tr><td><span class="dashboard-rank">${i+1}</span></td><td style="font-weight:800">${esc(x.name)}</td><td>${esc(x.category)}</td><td class="dashboard-number">${x.qty.toLocaleString('id-ID')} pcs</td></tr>`).join(''):'<tr><td colspan="4" class="dashboard-empty">Belum ada detail produk pada periode ini.</td></tr>';
+  }
+  async function loadDashboard(){
+    const outletId=document.getElementById('dashboardOutlet')?.value||'';
+    const {start,end}=dashboardDateRange();
+    if(start&&end&&start>end){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
+    const previousRange=previousDashboardDateRange(start,end);
+    try{
+      [dashboardRows,dashboardPreviousRows]=await Promise.all([
+        fetchDashboardRows(start,end,outletId),
+        fetchDashboardRows(previousRange.start,previousRange.end,outletId)
+      ]);
+    }catch(error){notify('Gagal memuat Dashboard: '+(error.message||error),'err');return}
+    const revenue=dashboardRows.reduce((sum,r)=>sum+Number(r.total||0),0);
+    const previousRevenue=dashboardPreviousRows.reduce((sum,r)=>sum+Number(r.total||0),0);
+    const productQty=dashboardRows.reduce((sum,r)=>sum+r.items.reduce((n,i)=>n+Number(i.qty||0),0),0);
+    const previousQty=dashboardPreviousRows.reduce((sum,r)=>sum+r.items.reduce((n,i)=>n+Number(i.qty||0),0),0);
+    const previousLabel=document.getElementById('dashboardPeriod')?.value==='month'?'bulan lalu':'periode sebelumnya';
+    document.getElementById('dashboardRevenue').textContent=money(revenue);
+    document.getElementById('dashboardTransactions').textContent=dashboardRows.length.toLocaleString('id-ID');
+    document.getElementById('dashboardProducts').textContent=productQty.toLocaleString('id-ID')+' pcs';
+    document.getElementById('dashboardOutlets').textContent=(outletId?outlets.filter(o=>o.id===outletId&&o.is_active).length:outlets.filter(o=>o.is_active).length).toLocaleString('id-ID');
+    document.getElementById('dashboardRevenueCompare').innerHTML=comparisonMarkup(revenue,previousRevenue,money)+`<span>${previousLabel}</span>`;
+    document.getElementById('dashboardTransactionsCompare').innerHTML=comparisonMarkup(dashboardRows.length,dashboardPreviousRows.length)+`<span>${previousLabel}</span>`;
+    document.getElementById('dashboardProductsCompare').innerHTML=comparisonMarkup(productQty,previousQty,v=>Number(v).toLocaleString('id-ID')+' pcs')+`<span>${previousLabel}</span>`;
+    document.getElementById('dashboardOutletsCompare').textContent='Jumlah outlet aktif saat ini';
+    renderTopProductsTable('dashboardTopProducts',dashboardRows);
+    renderTopProductsTable('reportTopProducts',reportRows);
+    const payments=['Cash','QRIS','Grab','Shopee','Gofood'].map(channel=>({channel,total:dashboardRows.filter(r=>String(r.channel||'')===channel).reduce((sum,r)=>sum+Number(r.total||0),0)}));
+    document.getElementById('dashboardPayments').innerHTML=payments.map(p=>`<div class="dashboard-payment"><span class="dashboard-payment-name">${p.channel}</span><span class="dashboard-payment-value">${money(p.total)}</span></div>`).join('');
+    const groups={};dashboardRows.forEach(r=>{const key=r.outlet_id||'unknown';if(!groups[key])groups[key]={name:r.outlets?.name||'Tanpa outlet',count:0,total:0};groups[key].count++;groups[key].total+=Number(r.total||0)});
+    const outletSummary=Object.values(groups).sort((a,b)=>b.total-a.total);
+    document.getElementById('dashboardOutletSummary').innerHTML=outletSummary.length?outletSummary.map(g=>`<tr><td style="font-weight:800">${esc(g.name)}</td><td class="dashboard-number">${g.count.toLocaleString('id-ID')}</td><td class="dashboard-number">${money(g.total)}</td></tr>`).join(''):'<tr><td colspan="3" class="dashboard-empty">Belum ada transaksi pada periode ini.</td></tr>';
+    buildDashboardCharts(dashboardRows,dashboardPreviousRows,start,end,previousRange);
+    renderWeeklyBreakdown(dashboardRows,start,end);
+    await loadCategoryAnalysis();
+  }
+  function populateProductOutlet(){
+    const el=document.getElementById('productOutlet');if(!el)return;const current=el.value;
+    el.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>`<option value="${o.id}">${esc(o.name)} (${esc(o.code)})</option>`).join('');if(current)el.value=current;
+  }
+  function productCategoryName(menu){
+    const rel=menu?.categories||menu?.category||{};
+    if(typeof rel==='string')return rel;
+    const categoryId=menu?.category_id??menu?.categoryId;
+    const fromList=categories.find(c=>String(c.id)===String(categoryId));
+    return String(rel.name||rel.nama||fromList?.name||fromList?.nama||'Tanpa kategori');
+  }
+  function populateProductSearchOptions(){
+    const input=document.getElementById('productSearchInput');if(input)input.value='';
+    selectedProductCandidateId=null;
+    const dropdown=document.getElementById('productSearchDropdown');if(dropdown)dropdown.classList.remove('open');
+  }
+  function handleProductSearchInput(){
+    selectedProductCandidateId=null;
+    const input=document.getElementById('productSearchInput'),dropdown=document.getElementById('productSearchDropdown');if(!input||!dropdown)return;
+    const term=(input.value||'').trim().toLocaleLowerCase('id-ID');
+    const available=menuItems.filter(m=>!selectedProductIds.includes(String(m.id)));
+    const matches=available.filter(m=>!term||String(m.name||m.nama||'').toLocaleLowerCase('id-ID').includes(term)||productCategoryName(m).toLocaleLowerCase('id-ID').includes(term));
+    if(!matches.length){dropdown.innerHTML='<div class="product-search-empty">Produk tidak ditemukan.</div>';dropdown.classList.add('open');input.setAttribute('aria-expanded','true');return}
+    const groups=new Map();
+    matches.forEach(m=>{const category=productCategoryName(m);if(!groups.has(category))groups.set(category,[]);groups.get(category).push(m)});
+    const ordered=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'id'));
+    dropdown.innerHTML=ordered.map(([category,items])=>`<div class="product-search-group-title">${esc(category)}</div>${items.map(m=>`<button type="button" class="product-search-option" role="option" onmousedown="event.preventDefault()" onclick="selectProductCandidate('${String(m.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')"><span>${esc(m.name||m.nama||'Produk')}</span><small>Pilih produk</small></button>`).join('')}`).join('');
+    dropdown.classList.add('open');input.setAttribute('aria-expanded','true');
+  }
+  function selectProductCandidate(id){
+    const m=menuItems.find(x=>String(x.id)===String(id));if(!m)return;
+    selectedProductCandidateId=String(m.id);
+    const input=document.getElementById('productSearchInput');input.value=m.name||m.nama||'Produk';
+    const dropdown=document.getElementById('productSearchDropdown');dropdown.classList.remove('open');input.setAttribute('aria-expanded','false');
+  }
+  function handleProductSearchKeydown(event){
+    if(event.key==='Enter'){event.preventDefault();addProductToComparison()}
+    if(event.key==='Escape'){const dropdown=document.getElementById('productSearchDropdown');dropdown.classList.remove('open');event.target.setAttribute('aria-expanded','false')}
+  }
+  function addProductToComparison(){
+    const input=document.getElementById('productSearchInput'),term=(input.value||'').trim().toLocaleLowerCase('id-ID');if(!term)return notify('Masukkan nama produk terlebih dahulu.','err');
+    let found=selectedProductCandidateId?menuItems.find(m=>String(m.id)===selectedProductCandidateId):null;
+    if(!found){const matches=menuItems.filter(m=>String(m.name||m.nama||'').trim().toLocaleLowerCase('id-ID')===term);if(matches.length>1){handleProductSearchInput();return notify('Nama produk ini ada di beberapa kategori. Pilih produk dari kelompok kategori yang benar.','err')}found=matches[0]}
+    if(!found)return notify('Produk tidak ditemukan. Pilih produk dari daftar pencarian.','err');
+    if(selectedProductIds.includes(String(found.id)))return notify('Produk tersebut sudah dipilih.','err');
+    if(selectedProductIds.length>=3)return notify('Maksimal 3 produk untuk dibandingkan.','err');
+    selectedProductIds.push(String(found.id));selectedProductCandidateId=null;input.value='';
+    const dropdown=document.getElementById('productSearchDropdown');dropdown.classList.remove('open');input.setAttribute('aria-expanded','false');
+    renderSelectedProducts();loadProductAnalytics();
+  }
+  function handleProductPeriodChange(){
+    const period=document.getElementById('productPeriod').value,now=new Date(),today=localDateInput(now);let start=today,end=today;
+    if(period==='7days'){const d=new Date(now);d.setDate(d.getDate()-6);start=localDateInput(d)}
+    else if(period==='month')start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));
+    const custom=period==='custom';document.getElementById('productStart').disabled=!custom;document.getElementById('productEnd').disabled=!custom;
+    if(!custom){document.getElementById('productStart').value=start;document.getElementById('productEnd').value=end}
+    else if(!document.getElementById('productStart').value){document.getElementById('productStart').value=start;document.getElementById('productEnd').value=end}
+    loadProductAnalytics();
+  }
+  function productCustomDateChanged(){if(document.getElementById('productPeriod').value==='custom')loadProductAnalytics()}
+  function removeComparedProduct(id){selectedProductIds=selectedProductIds.filter(x=>x!==String(id));renderSelectedProducts();loadProductAnalytics()}
+  function renderSelectedProducts(){
+    const el=document.getElementById('productSelectedList');if(!el)return;
+    el.innerHTML=selectedProductIds.length?selectedProductIds.map(id=>{const m=menuItems.find(x=>String(x.id)===id);return `<span class="product-chip">${esc(m?.name||m?.nama||'Produk')} <small style="color:var(--muted);font-weight:600">· ${esc(productCategoryName(m))}</small> <button type="button" aria-label="Hapus produk" onclick="removeComparedProduct('${id}')">×</button></span>`}).join(''):'<span class="muted">Belum ada produk dipilih.</span>';
+  }
+  function productRowsFor(rows,id){return (rows||[]).map(r=>({...r,items:(r.items||[]).filter(i=>String(i.id||'')===String(id))})).filter(r=>r.items.length)}
+  async function loadProductAnalytics(){
+    const ids=[...selectedProductIds];if(!ids.length){
+      ['productTotalQty','productTotalRevenue','productAverageQty'].forEach((id,i)=>document.getElementById(id).textContent=i===0?'0 pcs':i===1?'Rp 0':'0 pcs');
+      document.getElementById('productQtyCompare').textContent='Pilih produk untuk melihat data';document.getElementById('productRevenueCompare').textContent='Pilih produk untuk melihat data';
+      document.getElementById('productPeriodComparison').innerHTML='<tr><td colspan="4" class="dashboard-empty">Pilih produk untuk melihat komparasi.</td></tr>';
+      document.getElementById('productCompareTable').innerHTML='<tr><td colspan="4" class="dashboard-empty">Pilih 2–3 produk untuk membandingkan.</td></tr>';
+      if(productGrowthChart){productGrowthChart.destroy();productGrowthChart=null}return;
+    }
+    const start=document.getElementById('productStart').value,end=document.getElementById('productEnd').value,outlet=document.getElementById('productOutlet').value;
+    if(start&&end&&start>end)return notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');
+    const productPeriod=document.getElementById('productPeriod').value;
+    let previous;
+    if(productPeriod==='month'){
+      const a=new Date(start+'T00:00:00'),b=new Date(end+'T00:00:00');
+      const ps=new Date(a.getFullYear(),a.getMonth()-1,1),lastDay=new Date(a.getFullYear(),a.getMonth(),0).getDate();
+      const pe=new Date(ps.getFullYear(),ps.getMonth(),Math.min(b.getDate(),lastDay));previous={start:localDateInput(ps),end:localDateInput(pe)};
+    }else{
+      const a=new Date(start+'T00:00:00'),b=new Date(end+'T00:00:00'),days=Math.max(1,Math.round((b-a)/86400000)+1);
+      previous={start:shiftDateInput(start,-days),end:shiftDateInput(end,-days)};
+    }
+    try{
+      const [currentRows,previousRows]=await Promise.all([fetchDashboardRows(start,end,outlet),fetchDashboardRows(previous.start,previous.end,outlet)]);
+      const productStats=ids.map(id=>{
+        const current=productRowsFor(currentRows,id),prior=productRowsFor(previousRows,id);
+        const items=current.flatMap(r=>r.items),oldItems=prior.flatMap(r=>r.items);
+        const menu=menuItems.find(m=>String(m.id)===id);return {id,name:menu?.name||menu?.nama||'Produk',category:productCategoryName(menu),qty:items.reduce((a,x)=>a+Number(x.qty||0),0),revenue:items.reduce((a,x)=>a+Number(x.subtotal||0),0),transactions:current.length,previousQty:oldItems.reduce((a,x)=>a+Number(x.qty||0),0),previousRevenue:oldItems.reduce((a,x)=>a+Number(x.subtotal||0),0),rows:current};
+      });
+      const totalQty=productStats.reduce((a,x)=>a+x.qty,0),totalRevenue=productStats.reduce((a,x)=>a+x.revenue,0),totalTransactions=productStats.reduce((a,x)=>a+x.transactions,0);
+      const oldQty=productStats.reduce((a,x)=>a+x.previousQty,0),oldRevenue=productStats.reduce((a,x)=>a+x.previousRevenue,0);
+      document.getElementById('productTotalQty').textContent=totalQty.toLocaleString('id-ID')+' pcs';document.getElementById('productTotalRevenue').textContent=money(totalRevenue);document.getElementById('productAverageQty').textContent=(totalTransactions?totalQty/totalTransactions:0).toLocaleString('id-ID',{maximumFractionDigits:1})+' pcs';
+      document.getElementById('productQtyCompare').innerHTML=comparisonMarkup(totalQty,oldQty,v=>Number(v).toLocaleString('id-ID')+' pcs');document.getElementById('productRevenueCompare').innerHTML=comparisonMarkup(totalRevenue,oldRevenue,money);
+      document.getElementById('productPeriodComparison').innerHTML=productStats.map(x=>{const delta=x.previousQty?((x.qty-x.previousQty)/x.previousQty*100):(x.qty?100:0),cls=delta>0?'comparison-positive':delta<0?'comparison-negative':'';return `<tr><td style="font-weight:800">${esc(x.name)}<small style="display:block;color:var(--muted);font-weight:600">${esc(x.category)}</small></td><td class="dashboard-number">${x.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number">${x.previousQty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number ${cls}">${delta>0?'+':''}${delta.toFixed(1)}%</td></tr>`}).join('');
+      document.getElementById('productCompareTable').innerHTML=productStats.map(x=>`<tr><td style="font-weight:800">${esc(x.name)}<small style="display:block;color:var(--muted);font-weight:600">${esc(x.category)}</small></td><td class="dashboard-number">${x.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number">${money(x.revenue)}</td><td class="dashboard-number">${x.transactions.toLocaleString('id-ID')}</td></tr>`).join('');
+      buildProductGrowthChart(productStats,start,end);
+    }catch(error){notify('Gagal memuat analisis produk: '+(error.message||error),'err')}
+  }
+  function buildProductGrowthChart(stats,start,end){
+    const canvas=document.getElementById('productGrowthChart');if(!canvas||typeof Chart==='undefined')return;if(productGrowthChart)productGrowthChart.destroy();
+    const dates=[];let d=new Date(start+'T00:00:00'),last=new Date(end+'T00:00:00');for(let i=0;d<=last&&i<100;i++,d.setDate(d.getDate()+1))dates.push(localDateInput(d));
+    const colors=['#059669','#3b82f6','#f59e0b'];
+    productGrowthChart=new Chart(canvas,{type:'line',data:{labels:dates.map(x=>dashboardChartDateLabel(x)),datasets:stats.map((p,i)=>({label:p.name+' · '+p.category,data:dates.map(day=>p.rows.filter(r=>reportDayKey(r.created_at)===day).reduce((sum,r)=>sum+r.items.reduce((n,item)=>n+Number(item.qty||0),0),0)),borderColor:colors[i],backgroundColor:colors[i],tension:.3,borderWidth:2,pointRadius:2}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>Number(v).toLocaleString('id-ID')+' pcs'}}}}});
+  }
+
+  function renderWeeklyBreakdown(rows,start,end){
+    const monthStart=new Date(start+'T00:00:00');
+    const year=monthStart.getFullYear(),month=monthStart.getMonth();
+    const lastDay=new Date(year,month+1,0).getDate();
+    const monthLabel=monthStart.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const monthEl=document.getElementById('weeklySummaryMonth');if(monthEl)monthEl.textContent=monthLabel;
+    const buckets=[1,2,3,4,5].map((week,index)=>({week,start:index*7+1,end:Math.min((index+1)*7,lastDay),revenue:0,transactions:0,qty:0}));
+    (rows||[]).forEach(row=>{
+      const key=reportDayKey(row.created_at);if(!key)return;
+      const date=new Date(key+'T00:00:00');if(date.getFullYear()!==year||date.getMonth()!==month)return;
+      const day=date.getDate(),bucket=buckets[Math.min(4,Math.floor((day-1)/7))];
+      bucket.revenue+=Number(row.total||0);bucket.transactions++;
+      bucket.qty+=(row.items||[]).reduce((sum,item)=>sum+Number(item.qty||0),0);
+    });
+    const active=buckets.filter(b=>b.start<=lastDay);
+    const tbody=document.getElementById('dashboardWeeklySummary');if(!tbody)return;
+    tbody.innerHTML=active.map((b,i)=>{
+      const prev=i>0?active[i-1].revenue:0;
+      const change=i===0?'—':(prev?((b.revenue-prev)/prev*100):(b.revenue?100:0));
+      const cls=typeof change==='number'?(change>0?'comparison-positive':change<0?'comparison-negative':''):'';
+      const changeText=typeof change==='number'?(change>0?'+':'')+change.toFixed(1)+'%':'—';
+      return `<tr><td style="font-weight:800">Pekan ${b.week}<div class="muted" style="font-size:11px">${b.start}–${b.end} ${monthLabel}</div></td><td class="dashboard-number">${money(b.revenue)}</td><td class="dashboard-number">${b.transactions.toLocaleString('id-ID')}</td><td class="dashboard-number">${b.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number ${cls}">${changeText}</td></tr>`;
+    }).join('')||'<tr><td colspan="5" class="dashboard-empty">Belum ada data penjualan.</td></tr>';
+  }
+
+  function dashboardChartDateLabel(value){
+    if(!value)return 'Tanggal tidak tersedia';
+    const d=new Date(value+'T00:00:00');
+    return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  function dashboardChartRangeLabel(range){
+    return `${dashboardChartDateLabel(range.start)} – ${dashboardChartDateLabel(range.end)}`;
+  }
+  function buildDashboardCharts(rows,previousRows,start,end,previousRange){
+    if(typeof Chart==='undefined')return;
+    const dayCount=Math.max(1,Math.round((new Date(end+'T00:00:00')-new Date(start+'T00:00:00'))/86400000)+1);
+    const labels=Array.from({length:dayCount},(_,i)=>{const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})});
+    const totals=Array(dayCount).fill(0),previousTotals=Array(dayCount).fill(0);
+    rows.forEach(r=>{const day=Math.round((new Date(reportDayKey(r.created_at)+'T00:00:00')-new Date(start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)totals[day]+=Number(r.total||0)});
+    previousRows.forEach(r=>{const day=Math.round((new Date(reportDayKey(r.created_at)+'T00:00:00')-new Date(previousRange.start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)previousTotals[day]+=Number(r.total||0)});
+    const currentRangeLabel=dashboardChartRangeLabel({start,end});
+    const previousRangeLabel=dashboardChartRangeLabel(previousRange);
+    if(dashboardSalesChart)dashboardSalesChart.destroy();
+    dashboardSalesChart=new Chart(document.getElementById('dashboardSalesChart'),{type:'line',data:{labels,datasets:[{label:'Periode ini',data:totals,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.10)',fill:true,tension:.3,borderWidth:3,pointRadius:2},{label:'Periode sebelumnya',data:previousTotals,borderColor:'#a7dfb7',backgroundColor:'rgba(167,223,183,.08)',fill:false,tension:.3,borderWidth:2,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:(items)=>{if(!items.length)return '';const item=items[0],d=new Date((item.datasetIndex===1?previousRange.start:start)+'T00:00:00');d.setDate(d.getDate()+item.dataIndex);const actualEnd=item.datasetIndex===1?previousRange.end:end;const dateKey=localDateInput(d);if(dateKey>actualEnd)return item.dataset.label+': tidak ada tanggal yang sepadan';return `${item.dataset.label} · ${dashboardChartDateLabel(dateKey)}`;},label:item=>`${item.dataset.label}: ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+    const outletTotals=new Map();
+    rows.forEach(r=>{const key=r.outlet_id||'unknown';const x=outletTotals.get(key)||{name:r.outlets?.name||'Tanpa outlet',current:0,previous:0};x.current+=Number(r.total||0);outletTotals.set(key,x)});
+    previousRows.forEach(r=>{const key=r.outlet_id||'unknown';const x=outletTotals.get(key)||{name:r.outlets?.name||'Tanpa outlet',current:0,previous:0};x.previous+=Number(r.total||0);outletTotals.set(key,x)});
+    const outletData=[...outletTotals.values()].sort((a,b)=>b.current-a.current);
+    if(dashboardOutletChart)dashboardOutletChart.destroy();
+    dashboardOutletChart=new Chart(document.getElementById('dashboardOutletChart'),{type:'bar',data:{labels:outletData.map(x=>x.name),datasets:[{label:'Periode ini',data:outletData.map(x=>x.current),backgroundColor:'rgba(5,150,105,.85)',borderRadius:6},{label:'Periode sebelumnya',data:outletData.map(x=>x.previous),backgroundColor:'rgba(167,223,183,.95)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?`Outlet: ${items[0].label}`:'',label:item=>`${item.dataset.label} (${item.datasetIndex===0?currentRangeLabel:previousRangeLabel}): ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+  }
+
+  function categoryDateRange(){ return dashboardDateRange(); }
+  function handleCategoryPeriodChange(){ handleDashboardPeriodChange(); }
+  async function loadCategoryAnalysis(){
+    const outletId=document.getElementById('dashboardOutlet')?.value||'';const {start,end}=categoryDateRange();
+    if(start&&end&&start>end){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
+    let query=sb.from('transactions').select('id,outlet_id,created_at').order('created_at',{ascending:true});
+    if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',start+'T00:00:00');
+    if(end){const next=new Date(end+'T00:00:00');next.setDate(next.getDate()+1);query=query.lt('created_at',next.toISOString())}
+    const {data,error}=await query;if(error){notify('Gagal memuat analisis kategori: '+error.message,'err');return}
+    const txs=data||[],ids=txs.map(x=>x.id).filter(Boolean);let raw=[];
+    if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error){notify('Detail kategori gagal dimuat: '+result.error.message,'err');return}raw=result.data||[]}
+    const txById=new Map(txs.map(t=>[String(t.id),t]));const totals=new Map();const trend=new Map();const productGroups=new Map();
+    raw.forEach(item=>{
+      const normalized=normalizeReportItem(item);const menu=item.menu_items||item.menu||{};const catObj=menu.categories||item.categories||{};
+      const catId=menu.category_id??item.category_id??null;const catList=categories.find(c=>String(c.id)===String(catId));
+      const catName=String(catObj.name||catObj.nama||catList?.name||catList?.nama||normalized.category||'Tanpa Kategori');
+      const revenue=Number(normalized.subtotal||0),qty=Number(normalized.qty||0);const key=catId!==null?String(catId):catName;
+      const current=totals.get(key)||{id:key,name:catName,revenue:0,qty:0};current.revenue+=revenue;current.qty+=qty;totals.set(key,current);
+      const productName=String(normalized.name||'Produk');const productKey=key+'\u0000'+productName;
+      const product=productGroups.get(productKey)||{categoryKey:key,name:productName,qty:0,revenue:0};product.qty+=qty;product.revenue+=revenue;productGroups.set(productKey,product);
+      const tx=txById.get(String(item.transaction_id??item.transactionId??item.trx_id));if(tx){const day=reportDayKey(tx.created_at);if(day){const k=day+'|'+key;trend.set(k,(trend.get(k)||0)+revenue)}}
+    });
+    const list=[...totals.values()].sort((a,b)=>b.revenue-a.revenue);const total=list.reduce((n,x)=>n+x.revenue,0);const qty=list.reduce((n,x)=>n+x.qty,0);const top3=list.slice(0,3).reduce((n,x)=>n+x.revenue,0);
+    document.getElementById('categoryRevenue').textContent=money(total);document.getElementById('categoryQty').textContent=qty.toLocaleString('id-ID')+' pcs';
+    document.getElementById('categoryTopName').textContent=list[0]?.name||'-';document.getElementById('categoryTopShare').textContent=list.length?((list[0].revenue/total)*100).toFixed(1)+'% dari total omzet':'Belum ada data';
+    document.getElementById('categoryTop3').textContent=(total?top3/total*100:0).toFixed(1)+'%';
+    categoryProductDetails=list.map(category=>[...productGroups.values()].filter(product=>product.categoryKey===category.id).sort((a,b)=>b.qty-a.qty||b.revenue-a.revenue));
+    document.getElementById('categoryRanking').innerHTML=list.length?list.map((x,i)=>{const pct=total?x.revenue/total*100:0;const products=categoryProductDetails[i]||[];const detailRows=products.length?products.map((product,j)=>`<tr><td class="dashboard-number">${j+1}</td><td style="font-weight:700">${esc(product.name)}</td><td class="dashboard-number">${product.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number">${money(product.revenue)}</td></tr>`).join(''):'<tr><td colspan="4" class="dashboard-empty">Tidak ada rincian produk.</td></tr>';return `<tr class="category-ranking-row" onclick="toggleCategoryProducts(${i})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCategoryProducts(${i})}"><td><span class="dashboard-rank">${i+1}</span></td><td style="font-weight:800"><span id="category-toggle-${i}" class="category-expand-icon" aria-expanded="false">+</span>${esc(x.name)}</td><td class="dashboard-number">${x.qty.toLocaleString('id-ID')} pcs</td><td><div style="display:flex;align-items:center;gap:8px"><span>${pct.toFixed(1)}%</span><div class="category-bar" style="flex:1"><span style="width:${pct}%"></span></div></div></td></tr><tr id="category-products-${i}" class="hidden category-products-row"><td colspan="4"><div class="category-products-panel"><div class="category-products-title">Detail Produk · ${esc(x.name)}</div><table class="dashboard-table category-products-table"><thead><tr><th>#</th><th>Produk</th><th class="dashboard-number">Jumlah Terjual</th><th class="dashboard-number">Total Omzet</th></tr></thead><tbody>${detailRows}</tbody></table></div></td></tr>`}).join(''):'<tr><td colspan="4" class="dashboard-empty">Belum ada penjualan kategori pada periode ini.</td></tr>';
+    const previousCategoryTotals=new Map();dashboardPreviousRows.forEach(row=>(row.items||[]).forEach(item=>{const name=String(item.category||'Tanpa Kategori');previousCategoryTotals.set(name,(previousCategoryTotals.get(name)||0)+Number(item.subtotal||0))}));
+    document.getElementById('categoryRevenueTable').innerHTML=list.length?list.map(x=>{const prev=previousCategoryTotals.get(x.name)||0;const delta=prev?((x.revenue-prev)/prev*100):(x.revenue?100:0);const cls=delta>0?'comparison-positive':delta<0?'comparison-negative':'';return `<tr><td style="font-weight:800">${esc(x.name)}</td><td class="dashboard-number">${money(x.revenue)}</td><td class="dashboard-number">${money(prev)}</td><td class="dashboard-number ${cls}">${delta>0?'+':''}${delta.toFixed(1)}%</td></tr>`}).join('')+`<tr style="background:rgba(16,185,129,.1);font-weight:900"><td>Total</td><td class="dashboard-number">${money(total)}</td><td class="dashboard-number">${money([...previousCategoryTotals.values()].reduce((a,b)=>a+b,0))}</td><td class="dashboard-number">—</td></tr>`:'<tr><td colspan="4" class="dashboard-empty">Belum ada data.</td></tr>';
+    buildCategoryCharts(list,trend);
+  }
+  function buildCategoryCharts(list,trend){
+    if(typeof Chart==='undefined')return;
+    if(categoryDonutChart)categoryDonutChart.destroy();if(categoryTrendChart)categoryTrendChart.destroy();
+    const palette=['#07864f','#8bd77f','#f59e0b','#3b82f6','#a78bfa','#ec4899','#64748b'];
+    categoryDonutChart=new Chart(document.getElementById('categoryDonutChart'),{type:'doughnut',data:{labels:list.map(x=>x.name),datasets:[{data:list.map(x=>x.revenue),backgroundColor:list.map((_,i)=>palette[i%palette.length]),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.label}: ${money(c.raw)}`}}}}});
+    const days=[...new Set([...trend.keys()].map(k=>k.split('|')[0]))].sort();const top=list.slice(0,3);
+    categoryTrendChart=new Chart(document.getElementById('categoryTrendChart'),{type:'line',data:{labels:days.map(d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short'})),datasets:top.map((cat,i)=>({label:cat.name,data:days.map(day=>trend.get(day+'|'+cat.id)||0),borderColor:palette[i%palette.length],backgroundColor:palette[i%palette.length],tension:.3,borderWidth:2,pointRadius:2}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+  }
+
   let expandedReportId = null;
-  let productBarChart = null;
 
   function selectedPaymentFilters(){
     return [...document.querySelectorAll('.report-payment-filter:checked')].map(el=>el.value);
@@ -1037,12 +1571,15 @@
   function normalizeReportItem(item){
     const menu=item.menu_items||item.menu||{};
     const category=item.categories||menu.categories||{};
+    const categoryId=menu.category_id??item.category_id;
+    const categoryFromList=categories.find(c=>String(c.id)===String(categoryId));
     const qty=Number(reportItemValue(item,['quantity','qty','jumlah'],1))||0;
     const price=Number(reportItemValue(item,['unit_price','price','harga','selling_price'],0))||0;
     const subtotal=Number(reportItemValue(item,['subtotal','line_total','total'],qty*price))||qty*price;
     return {
+      id:String(menu.id??item.menu_item_id??item.product_id??item.menu_id??''),
       name:String(reportItemValue(item,['menu_name','product_name','item_name','name','nama_menu','title'],menu.name||menu.nama||'Produk')),
-      category:String(reportItemValue(item,['category_name','category','kategori'],category.name||category.nama||'-')),
+      category:String(reportItemValue(item,['category_name','category','kategori'],category.name||category.nama||categoryFromList?.name||categoryFromList?.nama||'-')),
       qty, price, subtotal
     };
   }
@@ -1067,7 +1604,7 @@
     const transactionIds=rows.map(r=>r.id).filter(Boolean);
     let itemRows=[];
     if(transactionIds.length){
-      const itemResult=await sb.from('transaction_items').select('*').in('transaction_id',transactionIds);
+      const itemResult=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',transactionIds);
       if(itemResult.error){
         console.error('Gagal memuat transaction_items:',itemResult.error);
         notify('Transaksi terbaca, tetapi detail produk gagal dimuat: '+itemResult.error.message,'err');
@@ -1105,6 +1642,7 @@
       ?Object.values(groups).map(g=>`<div class="item"><div class="item-main"><div class="item-title">${esc(g.name)} ${g.code?`<span class="pill">${esc(g.code)}</span>`:''}</div><div class="item-sub">${g.count.toLocaleString('id-ID')} transaksi</div></div><div class="actions"><span class="pill">${money(g.total)}</span></div></div>`).join('')
       :'<div class="empty">Belum ada transaksi pada filter ini.</div>';
     renderReportTransactions();
+    renderTopProductsTable('reportTopProducts',reportRows);
     buildCharts(reportRows);
   }
   function reportMethodClass(channel){
@@ -1183,16 +1721,11 @@
     const totals=keys.map(k=>rows.filter(r=>reportDayKey(r.created_at)===k).reduce((s,r)=>s+Number(r.total||0),0));
     if(totalBarChart)totalBarChart.destroy();
     if(outletLineChart)outletLineChart.destroy();
-    if(productBarChart)productBarChart.destroy();
     totalBarChart=new Chart(document.getElementById('totalBarChart'),{type:'bar',data:{labels,datasets:[{label:'Total Omzet',data:totals,borderWidth:1,borderRadius:7,backgroundColor:'rgba(16,185,129,.72)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
     const outletKeys=[...new Set(rows.map(r=>r.outlet_id).filter(Boolean))];
     const colors=['#10b981','#3b82f6','#f59e0b','#8b5cf6','#ec4899'];
     const datasets=outletKeys.map((id,i)=>({label:rows.find(r=>r.outlet_id===id)?.outlets?.name||('Outlet '+(i+1)),data:keys.map(k=>rows.filter(r=>r.outlet_id===id&&reportDayKey(r.created_at)===k).reduce((s,r)=>s+Number(r.total||0),0)),borderColor:colors[i%colors.length],backgroundColor:colors[i%colors.length],tension:.3,borderWidth:2,fill:false}));
     outletLineChart=new Chart(document.getElementById('outletLineChart'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
-    const productTotals={};
-    rows.forEach(r=>r.items.forEach(item=>{productTotals[item.name]=(productTotals[item.name]||0)+item.qty}));
-    const top=Object.entries(productTotals).sort((x,y)=>y[1]-x[1]).slice(0,5);
-    productBarChart=new Chart(document.getElementById('productBarChart'),{type:'bar',data:{labels:top.map(x=>x[0]),datasets:[{label:'Qty Terjual',data:top.map(x=>x[1]),borderRadius:7,backgroundColor:'rgba(16,185,129,.72)'}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});
   }
 
   function exportReportXlsx(){
@@ -1209,6 +1742,52 @@
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Ringkasan');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(paymentData),'Per Pembayaran');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(outletData),'Per Outlet');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(trxData),'Transaksi');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(itemData),'Detail Produk');
     const stamp=new Date().toISOString().slice(0,10);XLSX.writeFile(wb,`laporan-admin-${stamp}.xlsx`);notify('File Excel berhasil dibuat.');
   }
+
+  let unsoldChart=null,apcOutletChart=null,targetOutletChart=null;
+  function paintInsightChart(old,canvasId,config){if(typeof Chart==='undefined')return old;const canvas=document.getElementById(canvasId);if(!canvas)return old;if(old)old.destroy();return new Chart(canvas,config)}
+  function populateInsightOutlets(id){const el=document.getElementById(id);if(!el)return;const current=el.value;el.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.code)})</option>`).join('');if(outlets.some(o=>String(o.id)===String(current)))el.value=current;}
+  function localMonthValue(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+  async function fetchInsightTransactions(start,end,outletId=''){
+    let q=sb.from('transactions').select('id,outlet_id,total,created_at,outlets(name,code)').gte('created_at',start+'T00:00:00').lt('created_at',end+'T23:59:59.999').order('created_at',{ascending:true});
+    if(outletId)q=q.eq('outlet_id',outletId);const {data,error}=await q;if(error)throw error;return data||[];
+  }
+  async function loadUnsoldAnalysis(){
+    const days=Number(document.getElementById('unsoldDays')?.value||14),outletId=document.getElementById('unsoldOutlet')?.value||'';
+    const end=new Date(),start=new Date();start.setDate(start.getDate()-days+1);const startKey=localDateInput(start),endKey=localDateInput(end);
+    document.getElementById('unsoldPeriod').textContent=days+' hari';
+    try{
+      const tx=await fetchInsightTransactions(startKey,endKey,outletId),ids=tx.map(x=>x.id);let raw=[];
+      for(let i=0;i<ids.length;i+=500){const chunk=ids.slice(i,i+500);if(!chunk.length)continue;const r=await sb.from('transaction_items').select('*,menu_items(id,name,category_id,categories(name))').in('transaction_id',chunk);if(r.error)throw r.error;raw.push(...(r.data||[]));}
+      const sold=new Map();raw.forEach(it=>{const menu=it.menu_items||{},id=String(menu.id??it.menu_item_id??it.product_id??it.menu_id??'');if(!id)return;const old=sold.get(id);const dt=tx.find(t=>String(t.id)===String(it.transaction_id))?.created_at||'';if(!old||new Date(dt)>new Date(old.lastDate))sold.set(id,{lastDate:dt,qty:(old?.qty||0)+Number(it.quantity??it.qty??it.jumlah??1)});});
+      const active=menuItems.filter(m=>m.is_active!==false),list=active.map(m=>{const v=sold.get(String(m.id));const last=v?.lastDate?new Date(v.lastDate):null;const daysAgo=last?Math.floor((new Date(endKey+'T23:59:59')-last)/86400000):null;return {m,last,daysAgo};}).filter(x=>!x.last||x.daysAgo>=days).sort((a,b)=>(b.daysAgo??99999)-(a.daysAgo??99999));
+      document.getElementById('unsoldCount').textContent=list.length.toLocaleString('id-ID');document.getElementById('unsoldTotal').textContent=active.length.toLocaleString('id-ID');
+      document.getElementById('unsoldRows').innerHTML=list.length?list.map(x=>`<tr><td><strong>${esc(x.m.name||'Produk')}</strong></td><td>${esc(x.m.categories?.name||categories.find(c=>String(c.id)===String(x.m.category_id))?.name||'-')}</td><td>${x.last?new Date(x.last).toLocaleDateString('id-ID'):'Belum pernah terjual'}</td><td>${x.daysAgo===null?'—':x.daysAgo+' hari'}</td></tr>`).join(''):'<tr><td colspan="4" class="dashboard-empty">Tidak ada produk yang memenuhi kriteria.</td></tr>';
+      const top=list.slice(0,10);unsoldChart=paintInsightChart(unsoldChart,'unsoldChart',{type:'bar',data:{labels:top.map(x=>x.m.name||'Produk'),datasets:[{label:'Hari tanpa penjualan',data:top.map(x=>x.daysAgo??days+1),backgroundColor:'#dc2626',borderRadius:7}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,title:{display:true,text:'Hari'}}}}});
+    }catch(e){notify('Gagal memuat analisis produk: '+(e.message||e),'err');}
+  }
+  async function loadApcAnalysis(){
+    const period=document.getElementById('apcPeriod')?.value||'month',outletId=document.getElementById('apcOutlet')?.value||'',now=new Date();let start,end,prevStart,prevEnd;
+    if(period==='month'){start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));end=localDateInput(now);prevStart=localDateInput(new Date(now.getFullYear(),now.getMonth()-1,1));prevEnd=localDateInput(new Date(now.getFullYear(),now.getMonth(),0));}
+    else{const n=period==='7days'?7:30;end=localDateInput(now);start=localDateInput(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n+1));prevEnd=shiftDateInput(start,-1);prevStart=shiftDateInput(prevEnd,-n+1);}
+    try{const [cur,prev]=await Promise.all([fetchInsightTransactions(start,end,outletId),fetchInsightTransactions(prevStart,prevEnd,outletId)]);const sum=a=>a.reduce((v,t)=>v+Number(t.total||0),0),apc=a=>a.length?sum(a)/a.length:0;const currentApc=apc(cur),previousApc=apc(prev),delta=previousApc?(currentApc-previousApc)/previousApc*100:0;
+      document.getElementById('apcCurrent').textContent=money(currentApc);document.getElementById('apcPrevious').textContent=money(previousApc);document.getElementById('apcTransactions').textContent=cur.length.toLocaleString('id-ID');document.getElementById('apcChange').textContent=(delta>0?'+':'')+delta.toFixed(1)+'% dibanding periode sebelumnya';
+      const groups=new Map();cur.forEach(t=>{const id=String(t.outlet_id||'');const g=groups.get(id)||{name:t.outlets?.name||'Outlet',count:0,revenue:0};g.count++;g.revenue+=Number(t.total||0);groups.set(id,g)});
+      const outletStats=[...groups.values()];document.getElementById('apcOutletRows').innerHTML=outletStats.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.count.toLocaleString('id-ID')}</td><td>${money(g.revenue)}</td><td><strong>${money(g.count?g.revenue/g.count:0)}</strong></td></tr>`).join('')||'<tr><td colspan="4" class="dashboard-empty">Belum ada transaksi pada periode ini.</td></tr>';
+      apcOutletChart=paintInsightChart(apcOutletChart,'apcOutletChart',{type:'bar',data:{labels:outletStats.map(g=>g.name),datasets:[{label:'APC',data:outletStats.map(g=>g.count?g.revenue/g.count:0),backgroundColor:'#dc2626',borderRadius:7}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},scales:{x:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+    }catch(e){notify('Gagal memuat analisis APC: '+(e.message||e),'err');}
+  }
+  function targetStorageKey(){return 'mars1930_admin_sales_targets_v1'}
+  function readSalesTargets(){try{return JSON.parse(localStorage.getItem(targetStorageKey())||'{}')}catch{return {}}}
+  function initTargetMonth(){const el=document.getElementById('targetMonth');if(el&&!el.value)el.value=localMonthValue();}
+  async function loadSalesTargets(){
+    initTargetMonth();const month=document.getElementById('targetMonth').value||localMonthValue(),all=readSalesTargets(),targets=all[month]||{};const [year,mon]=month.split('-').map(Number),today=new Date(),isCurrent=year===today.getFullYear()&&mon===today.getMonth()+1;const start=localDateInput(new Date(year,mon-1,1)),end=localDateInput(isCurrent?today:new Date(year,mon,0));
+    try{const tx=await fetchInsightTransactions(start,end,''),actualBy={};tx.forEach(t=>{const id=String(t.outlet_id||'');actualBy[id]=(actualBy[id]||0)+Number(t.total||0)});const daysInMonth=new Date(year,mon,0).getDate(),elapsed=isCurrent?today.getDate():daysInMonth,totalTarget=outlets.reduce((a,o)=>a+Number(targets[o.id]||0),0),totalActual=Object.values(actualBy).reduce((a,v)=>a+v,0),forecast=isCurrent&&elapsed?totalActual/daysInMonth*daysInMonth/elapsed*daysInMonth:totalActual;
+      document.getElementById('targetTotal').textContent=money(totalTarget);document.getElementById('targetActual').textContent=money(totalActual);document.getElementById('targetForecast').textContent=money(forecast);document.getElementById('targetForecastNote').textContent=isCurrent?'Proyeksi sederhana berdasarkan rata-rata omzet harian.':'Realisasi bulan terpilih.';
+      document.getElementById('targetOutletRows').innerHTML=outlets.length?outlets.map(o=>{const target=Number(targets[o.id]||0),actual=actualBy[o.id]||0,pct=target?actual/target*100:0,proj=isCurrent&&elapsed?actual/elapsed*daysInMonth:actual;return `<div class="target-row"><div><strong>${esc(o.name)}</strong><div class="insight-muted">${esc(o.code||'')}</div></div><div><label>Target omzet</label><input class="target-input" type="number" min="0" step="10000" data-target-outlet="${esc(o.id)}" value="${target||''}" placeholder="Masukkan target"></div><div class="target-progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${pct.toFixed(1)}%</strong><span>${money(actual)} / ${money(target)}</span></div><div class="target-progress"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div><div class="insight-muted">Proyeksi: ${money(proj)}</div></div><div><span class="pill">${target&&actual>=target?'Tercapai':'Berjalan'}</span></div></div>`}).join(''):'<div class="dashboard-empty">Belum ada outlet.</div>';
+      targetOutletChart=paintInsightChart(targetOutletChart,'targetOutletChart',{type:'bar',data:{labels:outlets.map(o=>o.name),datasets:[{label:'Realisasi',data:outlets.map(o=>actualBy[o.id]||0),backgroundColor:'#dc2626',borderRadius:6},{label:'Target',data:outlets.map(o=>Number(targets[o.id]||0)),backgroundColor:'#d6b894',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+    }catch(e){notify('Gagal memuat target penjualan: '+(e.message||e),'err');}
+  }
+  function saveSalesTargets(){const month=document.getElementById('targetMonth').value||localMonthValue(),all=readSalesTargets();all[month]=all[month]||{};document.querySelectorAll('[data-target-outlet]').forEach(el=>all[month][el.dataset.targetOutlet]=Math.max(0,Number(el.value||0)));try{localStorage.setItem(targetStorageKey(),JSON.stringify(all));notify('Target penjualan berhasil disimpan di perangkat ini.');loadSalesTargets();}catch(e){notify('Gagal menyimpan target pada browser.','err');}}
 
   function normalizeGroupLink(raw){
     const v=String(raw||'').trim();
