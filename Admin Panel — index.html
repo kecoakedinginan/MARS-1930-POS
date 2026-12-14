@@ -140,7 +140,106 @@
   
     .insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.insight-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}.insight-value{font-size:clamp(20px,2.5vw,28px);font-weight:900;margin-top:7px}.insight-muted{font-size:12px;color:var(--muted);margin-top:5px}.insight-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0}.insight-toolbar>div{min-width:150px;flex:1}.insight-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.insight-chart{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}.insight-chart .dashboard-chart-wrap{height:260px}.insight-chart.full{grid-column:1/-1}.insight-table{width:100%;border-collapse:collapse;font-size:13px}.insight-table th,.insight-table td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left}.insight-table th{font-size:11px;color:var(--muted)}.target-row{display:grid;grid-template-columns:1.2fr 1fr 1.5fr 130px;gap:12px;align-items:center;padding:13px;border-bottom:1px solid var(--border)}.target-progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}.target-progress span{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b);border-radius:99px}.target-input{max-width:150px}@media(max-width:820px){.insight-chart-grid{grid-template-columns:1fr}.insight-chart.full{grid-column:auto}.insight-grid{grid-template-columns:1fr 1fr}.target-row{grid-template-columns:1fr 1fr}.target-row .target-progress-wrap{grid-column:1/-1}}@media(max-width:520px){.insight-grid{grid-template-columns:1fr 1fr}.target-row{grid-template-columns:1fr 1fr}}
 
-  </style>
+  
+
+    /* === RESPONSIVE LAYOUT: phone, tablet, laptop and large displays === */
+    html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%}
+    body{width:100%;min-width:0;overflow-x:hidden}
+    .wrap{width:100%;max-width:1680px;margin-inline:auto;padding:clamp(10px,1.6vw,26px)}
+    .top,.nav-shell,.card,.grid,.grid>*,.dashboard-kpi,.category-analysis-card,.insight-card,.insight-chart{min-width:0}
+    .top{flex-wrap:wrap}
+    .card{overflow-wrap:anywhere}
+    .grid2,.grid3,.grid4,.dashboard-kpis,.dashboard-filters,.category-analysis-kpis,.insight-grid,.insight-chart-grid,.product-metric-grid,.payment-filter-grid{min-width:0}
+    .chart-wrap,.dashboard-chart-wrap{width:100%;min-width:0}
+    canvas{max-width:100%}
+    .report-table-wrap,.report-detail-panel,.import-box{max-width:100%;min-width:0}
+    .report-table-wrap,.report-detail-panel{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .report-table,.report-detail-table,.dashboard-table,.insight-table,.import-sample{max-width:100%}
+    img,video,svg{max-width:100%}
+    input,select,textarea,button{max-width:100%;min-width:0}
+    .row>*{min-width:0}
+    .section-title,.dashboard-section-title,.dashboard-head,.report-detail-head{min-width:0;flex-wrap:wrap}
+    .target-row>*{min-width:0}
+
+    @media(min-width:1500px){
+      .wrap{max-width:1800px;padding:28px 34px}
+      .card{padding:22px}
+      .dashboard-kpis{gap:16px}
+      .grid{gap:18px}
+    }
+    @media(max-width:1100px){
+      .wrap{max-width:100%;padding:14px}
+      .dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .product-search-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+      .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .nav-shell{align-items:stretch}
+      .tabs-main{flex-wrap:wrap}
+      .tabs-main .tab{flex:1 1 145px}
+    }
+    @media(max-width:820px){
+      .wrap{padding:12px}
+      .top{align-items:flex-start}
+      .dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid4,.category-analysis-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid3,.grid2,.product-search-layout,.insight-chart-grid{grid-template-columns:minmax(0,1fr)}
+      .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .payment-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .chart-wrap{height:260px}
+      .dashboard-chart-wrap{height:250px}
+      .modal{padding:10px}
+      .modal-card{width:100%;max-height:92vh;padding:16px}
+    }
+    @media(max-width:600px){
+      .wrap{padding:9px}
+      .top{padding:13px;border-radius:16px;gap:10px}
+      .brand{min-width:0;align-items:flex-start}
+      .nav-shell{gap:7px;padding:7px;border-radius:14px}
+      .tabs-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      .tabs-main .tab{flex:initial;width:100%;min-width:0;min-height:42px;padding:8px 7px;font-size:10px;gap:6px;white-space:normal;justify-content:flex-start}
+      .tab-label{white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+      .nav-settings{padding-left:7px}
+      .settings-trigger{width:36px;height:36px;min-height:36px}
+      .settings-popover{gap:5px;padding:7px}
+      .settings-icon-btn{width:36px;height:36px;min-height:36px}
+      .card{padding:13px;margin-top:11px;border-radius:16px}
+      .dashboard-filters{grid-template-columns:minmax(0,1fr)}
+      .dashboard-kpis,.category-analysis-kpis,.category-analysis-kpis[data-size="small"],.category-analysis-kpis[data-size="medium"],.category-analysis-kpis[data-size="large"],.insight-grid,.product-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .dashboard-kpi{padding:12px;border-radius:14px}
+      .dashboard-kpi-value{font-size:clamp(17px,5vw,23px)}
+      .stat{padding:12px}
+      .stat .value{font-size:clamp(18px,5vw,23px)}
+      .section-title,.dashboard-section-title{align-items:flex-start}
+      .row{flex-direction:column;align-items:stretch}
+      .row>*{width:100%}
+      .product-search-box{flex-direction:column;align-items:stretch}
+      .payment-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .payment-filter{font-size:11px;padding:8px 6px}
+      .chart-wrap,.chart-wrap.tall{height:230px}
+      .dashboard-chart-wrap{height:225px}
+      .insight-chart .dashboard-chart-wrap{height:225px}
+      .target-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:11px 0}
+      .target-input{max-width:100%}
+      .item{padding:11px}
+      .actions{gap:6px}
+      .actions button{flex:1 1 110px}
+      .modal-actions{flex-wrap:wrap}
+      .modal-actions button{flex:1 1 120px}
+      .report-detail-panel{padding:10px}
+      .category-products-panel{padding:10px}
+      .notice{width:calc(100% - 24px);max-width:calc(100% - 24px);text-align:center}
+    }
+    @media(max-width:380px){
+      .wrap{padding:7px}
+      .dashboard-kpis,.category-analysis-kpis,.category-analysis-kpis[data-size="small"],.category-analysis-kpis[data-size="medium"],.category-analysis-kpis[data-size="large"],.insight-grid,.product-metric-grid{grid-template-columns:minmax(0,1fr)}
+      .tabs-main .tab{font-size:9px;padding:7px 5px}
+      .card{padding:10px}
+      .dashboard-kpi-value{font-size:19px}
+      .chart-wrap,.chart-wrap.tall,.dashboard-chart-wrap{height:210px}
+      .target-row{grid-template-columns:minmax(0,1fr)}
+    }
+
+</style>
 </head>
 <body>
   <div id="authView" class="auth">
