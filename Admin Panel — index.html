@@ -526,6 +526,72 @@
       #tab-productsearch>.grid.grid2:has(#productGrowthChart){grid-template-columns:minmax(0,1fr)!important}
       #tab-reports>.grid.grid2:has(#totalBarChart)>.card,
       #tab-productsearch>.grid.grid2:has(#productGrowthChart)>.card{grid-column:1/-1!important}
+
+      /* Target Penjualan: mobile layout is deliberately separated from desktop. */
+      #tab-targets{padding:14px!important;overflow:hidden}
+      #tab-targets>.dashboard-head{display:block;margin-bottom:14px}
+      #tab-targets>.dashboard-head h2{font-size:19px!important;line-height:1.25}
+      #tab-targets>.dashboard-head .muted{font-size:11px;line-height:1.45;margin-top:5px}
+      #tab-targets>.insight-toolbar{
+        display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+        align-items:stretch;margin:12px 0 16px
+      }
+      #tab-targets>.insight-toolbar>div{width:100%;min-width:0}
+      #tab-targets>.insight-toolbar label{display:block;font-size:11px;font-weight:750;margin-bottom:6px}
+      #tab-targets #targetMonth{height:44px;padding:9px 11px!important;border-radius:11px}
+      #tab-targets>.insight-toolbar>button{
+        width:100%;min-height:44px;border-radius:11px!important;font-size:13px!important
+      }
+      #tab-targets>.insight-grid{
+        display:grid;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 14px
+      }
+      #tab-targets>.insight-grid>.insight-card{
+        padding:12px 14px!important;border-radius:13px;display:grid;
+        grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px
+      }
+      #tab-targets .insight-card .dashboard-kpi-label{font-size:11px;line-height:1.35}
+      #tab-targets .insight-card .insight-value{
+        font-size:clamp(19px,5.5vw,23px)!important;line-height:1.2;
+        text-align:right;margin:0;overflow-wrap:anywhere
+      }
+      #tab-targets .insight-card .insight-muted{
+        grid-column:1/-1;font-size:10px;line-height:1.4;margin-top:5px
+      }
+      #tab-targets>.insight-chart-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;margin:0 0 14px}
+      #tab-targets .insight-chart{padding:12px!important;border-radius:14px}
+      #tab-targets .insight-chart .dashboard-section-title h3{font-size:13px!important}
+      #tab-targets .insight-chart .dashboard-chart-wrap{height:245px!important;min-width:0}
+      #tab-targets>.card[style*="box-shadow:none"]{
+        padding:12px!important;border-radius:14px
+      }
+      #tab-targets>.card[style*="box-shadow:none"]>.dashboard-section-title h3{
+        font-size:14px!important;line-height:1.3
+      }
+      #tab-targets #targetOutletRows{display:grid;gap:10px}
+      #tab-targets .target-row{
+        display:grid;grid-template-columns:minmax(0,1fr)!important;gap:11px;
+        padding:13px!important;border:1px solid var(--border)!important;
+        border-radius:13px;background:var(--surface2)
+      }
+      #tab-targets .target-row>div{min-width:0;width:100%}
+      #tab-targets .target-row>div:first-child strong{display:block;font-size:13px;line-height:1.35}
+      #tab-targets .target-row>div:first-child .insight-muted{font-size:10px;margin-top:3px}
+      #tab-targets .target-row label{display:block;font-size:10px;font-weight:750;margin-bottom:5px}
+      #tab-targets .target-row .target-input{
+        display:block;width:100%;max-width:none!important;height:42px;
+        padding:9px 11px!important;border-radius:10px;font-size:14px!important
+      }
+      #tab-targets .target-progress-wrap{grid-column:auto!important;padding-top:2px}
+      #tab-targets .target-progress-wrap>div:first-child{
+        display:flex!important;align-items:center;justify-content:space-between;
+        flex-wrap:wrap;gap:5px;font-size:10px!important;line-height:1.35
+      }
+      #tab-targets .target-progress-wrap>div:first-child strong{font-size:13px}
+      #tab-targets .target-progress{height:9px;margin:7px 0;border-radius:99px}
+      #tab-targets .target-progress-wrap .insight-muted{font-size:10px;line-height:1.4;margin-top:4px}
+      #tab-targets .target-row>div:last-child{display:flex;justify-content:flex-start}
+      #tab-targets .target-row .pill{font-size:10px;padding:5px 9px}
+      #tab-targets>.hint{font-size:10px;line-height:1.45;margin-top:10px!important}
     }
 
     /* Keep all three mobile navigation items inside the iPhone viewport. */
