@@ -241,7 +241,7 @@
           <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Detail Omzet per Kategori</h3><span class="pill">Rincian</span></div><div class="report-table-wrap"><table class="dashboard-table" style="min-width:540px"><thead><tr><th>Kategori</th><th class="dashboard-number">Periode Ini</th><th class="dashboard-number">Sebelumnya</th><th class="dashboard-number">Perubahan</th></tr></thead><tbody id="categoryRevenueTable"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
         </div>
         <div class="card" style="margin-top:14px">
-          <div class="dashboard-section-title"><div><h3>Ringkasan Penjualan per Pekan</h3><p class="muted" style="margin-top:4px">Pembagian 4 pekan: tanggal 1–7, 8–14, 15–21, dan 22–akhir bulan.</p></div><span class="pill" id="weeklySummaryMonth">Per bulan</span></div>
+          <div class="dashboard-section-title"><div><h3>Ringkasan Penjualan per Pekan</h3><p class="muted" style="margin-top:4px">Pembagian 4 pekan: tanggal 1–7, 8–14, 15–21, dan 22–akhir bulan. Pekan 1 dibandingkan dengan Pekan 4 bulan sebelumnya.</p></div><span class="pill" id="weeklySummaryMonth">Per bulan</span></div>
           <div class="report-table-wrap"><table class="dashboard-table" style="min-width:680px"><thead><tr><th>Periode</th><th class="dashboard-number">Omzet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">Produk Terjual</th><th class="dashboard-number">Perubahan Omzet</th></tr></thead><tbody id="dashboardWeeklySummary"><tr><td colspan="5" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div>
         </div>
       </section>
@@ -1367,11 +1367,20 @@
     const {start,end}=dashboardDateRange();
     if(start&&end&&start>end){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
     const previousRange=previousDashboardDateRange(start,end);
+    let previousMonthLastWeekRows=[];
     try{
       [dashboardRows,dashboardPreviousRows]=await Promise.all([
         fetchDashboardRows(start,end,outletId),
         fetchDashboardRows(previousRange.start,previousRange.end,outletId)
       ]);
+      // Pekan 1 bulan berjalan dibandingkan dengan Pekan 4 (22–akhir bulan) sebelumnya.
+      if((document.getElementById('dashboardPeriod')?.value||'month')==='month'){
+        const currentMonthStart=new Date(start+'T00:00:00');
+        const prevMonthLastDay=new Date(currentMonthStart.getFullYear(),currentMonthStart.getMonth(),0).getDate();
+        const prevMonthStart=new Date(currentMonthStart.getFullYear(),currentMonthStart.getMonth()-1,1);
+        const prevWeekStart=new Date(prevMonthStart.getFullYear(),prevMonthStart.getMonth(),21);
+        previousMonthLastWeekRows=await fetchDashboardRows(localDateInput(prevWeekStart),localDateInput(new Date(prevMonthStart.getFullYear(),prevMonthStart.getMonth(),prevMonthLastDay)),outletId);
+      }
     }catch(error){notify('Gagal memuat Dashboard: '+(error.message||error),'err');return}
     const revenue=dashboardRows.reduce((sum,r)=>sum+Number(r.total||0),0);
     const previousRevenue=dashboardPreviousRows.reduce((sum,r)=>sum+Number(r.total||0),0);
@@ -1394,7 +1403,7 @@
     const outletSummary=Object.values(groups).sort((a,b)=>b.total-a.total);
     document.getElementById('dashboardOutletSummary').innerHTML=outletSummary.length?outletSummary.map(g=>`<tr><td style="font-weight:800">${esc(g.name)}</td><td class="dashboard-number">${g.count.toLocaleString('id-ID')}</td><td class="dashboard-number">${money(g.total)}</td></tr>`).join(''):'<tr><td colspan="3" class="dashboard-empty">Belum ada transaksi pada periode ini.</td></tr>';
     buildDashboardCharts(dashboardRows,dashboardPreviousRows,start,end,previousRange);
-    renderWeeklyBreakdown(dashboardRows,start,end);
+    renderWeeklyBreakdown(dashboardRows,start,end,previousMonthLastWeekRows);
     await loadCategoryAnalysis();
   }
   function populateProductOutlet(){
@@ -1506,7 +1515,7 @@
     productGrowthChart=new Chart(canvas,{type:'line',data:{labels:dates.map(x=>dashboardChartDateLabel(x)),datasets:stats.map((p,i)=>({label:p.name+' · '+p.category,data:dates.map(day=>p.rows.filter(r=>reportDayKey(r.created_at)===day).reduce((sum,r)=>sum+r.items.reduce((n,item)=>n+Number(item.qty||0),0),0)),borderColor:colors[i],backgroundColor:colors[i],tension:.3,borderWidth:2,pointRadius:2}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>Number(v).toLocaleString('id-ID')+' pcs'}}}}});
   }
 
-  function renderWeeklyBreakdown(rows,start,end){
+  function renderWeeklyBreakdown(rows,start,end,previousMonthLastWeekRows=[]){
     const monthStart=new Date(start+'T00:00:00');
     const year=monthStart.getFullYear(),month=monthStart.getMonth();
     const lastDay=new Date(year,month+1,0).getDate();
@@ -1521,13 +1530,17 @@
       bucket.qty+=(row.items||[]).reduce((sum,item)=>sum+Number(item.qty||0),0);
     });
     const active=buckets.filter(b=>b.start<=lastDay);
+    const previousLastWeek=(previousMonthLastWeekRows||[]).reduce((sum,row)=>sum+Number(row.total||0),0);
+    const previousMonthLabel=new Date(year,month-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
     const tbody=document.getElementById('dashboardWeeklySummary');if(!tbody)return;
     tbody.innerHTML=active.map((b,i)=>{
-      const prev=i>0?active[i-1].revenue:0;
-      const change=i===0?'—':(prev?((b.revenue-prev)/prev*100):(b.revenue?100:0));
+      const isFirstWeek=b.week===1;
+      const prev=isFirstWeek?previousLastWeek:active[i-1]?.revenue;
+      const change=prev===undefined?null:(prev?((b.revenue-prev)/prev*100):(b.revenue?100:0));
       const cls=typeof change==='number'?(change>0?'comparison-positive':change<0?'comparison-negative':''):'';
       const changeText=typeof change==='number'?(change>0?'+':'')+change.toFixed(1)+'%':'—';
-      return `<tr><td style="font-weight:800">Pekan ${b.week}<div class="muted" style="font-size:11px">${b.start}–${b.end} ${monthLabel}</div></td><td class="dashboard-number">${money(b.revenue)}</td><td class="dashboard-number">${b.transactions.toLocaleString('id-ID')}</td><td class="dashboard-number">${b.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number ${cls}">${changeText}</td></tr>`;
+      const compareLabel=isFirstWeek?`Pembanding: Pekan 4 ${previousMonthLabel}`:(i>0?`Pembanding: Pekan ${active[i-1].week}`:'Belum ada pembanding');
+      return `<tr><td style="font-weight:800">Pekan ${b.week}<div class="muted" style="font-size:11px">${b.start}–${b.end} ${monthLabel}</div><div class="muted" style="font-size:10px">${compareLabel}</div></td><td class="dashboard-number">${money(b.revenue)}</td><td class="dashboard-number">${b.transactions.toLocaleString('id-ID')}</td><td class="dashboard-number">${b.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number ${cls}">${changeText}</td></tr>`;
     }).join('')||'<tr><td colspan="5" class="dashboard-empty">Belum ada data penjualan.</td></tr>';
   }
 
