@@ -583,28 +583,36 @@
   function setLoginMsg(msg,err=false){const el=document.getElementById('loginMsg');el.textContent=msg;el.style.color=err?'#b91c1c':'var(--muted)'}
   function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function money(v){return 'Rp '+Math.round(Number(v||0)).toLocaleString('id-ID')}
-  // Sumber tanggal operasional khusus Admin: transaksi 00.00-09.59 masuk hari sebelumnya.
+  // Tanggal operasional Admin memakai zona waktu Makassar (UTC+8), bukan zona perangkat.
   const ADMIN_OPERATIONAL_CUTOFF_HOUR = 10;
+  const ADMIN_TIME_ZONE = 'Asia/Makassar';
+  function operationalDateParts(value){
+    const d=value instanceof Date?value:new Date(value);if(Number.isNaN(d.getTime()))return null;
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:ADMIN_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d);
+    const out={};parts.forEach(p=>{if(p.type!=='literal')out[p.type]=p.value});
+    return {year:Number(out.year),month:Number(out.month),day:Number(out.day),hour:Number(out.hour)};
+  }
+  function keyFromParts(p){return p?[p.year,String(p.month).padStart(2,'0'),String(p.day).padStart(2,'0')].join('-'):''}
+  function getMakassarCalendarDate(value){return keyFromParts(operationalDateParts(value))}
+  function shiftDateKey(key,days){const [y,m,d]=key.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,d+days));return [x.getUTCFullYear(),String(x.getUTCMonth()+1).padStart(2,'0'),String(x.getUTCDate()).padStart(2,'0')].join('-')}
   function localDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
-  function getOperationalDate(value){
-    const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
-    if(d.getHours()<ADMIN_OPERATIONAL_CUTOFF_HOUR)d.setDate(d.getDate()-1);
-    return localDateKey(d);
-  }
-  function getOperationalToday(){
-    const d=new Date();if(d.getHours()<ADMIN_OPERATIONAL_CUTOFF_HOUR)d.setDate(d.getDate()-1);
-    return d;
-  }
-  function operationalRowsInRange(rows,start,end){
-    return (rows||[]).map(r=>({...r,operational_date:getOperationalDate(r.created_at)}))
-      .filter(r=>r.operational_date&&(!start||r.operational_date>=start)&&(!end||r.operational_date<=end));
-  }
-  function operationalRangeLowerBound(start){
-    if(!start)return null;const [y,m,d]=start.split('-').map(Number);return new Date(y,m-1,d,0,0,0,0).toISOString();
-  }
-  function operationalRangeUpperBound(end){
-    if(!end)return null;
-    const [y,m,d]=end.split('-').map(Number);return new Date(y,m-1,d+1,ADMIN_OPERATIONAL_CUTOFF_HOUR,0,0,0).toISOString();
+  function getOperationalDate(value){const p=operationalDateParts(value);if(!p)return '';let key=keyFromParts(p);if(p.hour<ADMIN_OPERATIONAL_CUTOFF_HOUR)key=shiftDateKey(key,-1);return key}
+  function getOperationalToday(){const p=operationalDateParts(new Date());const key=p?(p.hour<ADMIN_OPERATIONAL_CUTOFF_HOUR?shiftDateKey(keyFromParts(p),-1):keyFromParts(p)):localDateKey(new Date());const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d)}
+  function operationalRowsInRange(rows,start,end){return (rows||[]).map(r=>({...r,operational_date:getOperationalDate(r.created_at)})).filter(r=>r.operational_date&&(!start||r.operational_date>=start)&&(!end||r.operational_date<=end));}
+  function operationalRangeLowerBound(start){return start?`${start}T00:00:00+08:00`:null}
+  function operationalRangeUpperBound(end){return end?`${shiftDateKey(end,1)}T${String(ADMIN_OPERATIONAL_CUTOFF_HOUR).padStart(2,'0')}:00:00+08:00`:null}
+  async function fetchAllRows(queryFactory){const all=[];for(let offset=0;offset<100000;offset+=1000){const {data,error}=await queryFactory().range(offset,offset+999);if(error)throw error;const page=data||[];all.push(...page);if(page.length<1000)return all;}throw new Error('Data terlalu banyak untuk dimuat sekaligus. Persempit periode laporan.');}
+  function operationalDayStatuses(rows,start,end,outletId=''){
+    const txDays=new Set((rows||[]).map(r=>r.operational_date||getOperationalDate(r.created_at)).filter(Boolean));
+    const selected=outletId?outlets.filter(o=>String(o.id)===String(outletId)):outlets;
+    const createdDates=selected.map(o=>o.created_at?getMakassarCalendarDate(o.created_at):'').filter(Boolean).sort();
+    const firstDate=createdDates[0]||'';const today=localDateKey(getOperationalToday());const statuses=[];
+    if(!start||!end)return statuses;
+    for(let key=start;key<=end;key=shiftDateKey(key,1)){
+      if(key>today|| (firstDate&&key<firstDate))statuses.push(null);
+      else statuses.push(txDays.has(key)?'operasional':'off');
+    }
+    return statuses;
   }
 
   async function signIn(){
@@ -1320,12 +1328,8 @@
     return {start:shiftDateInput(start,-days),end:shiftDateInput(end,-days)};
   }
   async function fetchDashboardRows(start,end,outletId){
-    let query=sb.from('transactions').select('id,outlet_id,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});
-    if(outletId)query=query.eq('outlet_id',outletId);
-    if(start)query=query.gte('created_at',operationalRangeLowerBound(start));
-    if(end)query=query.lt('created_at',operationalRangeUpperBound(end));
-    const {data,error}=await query;if(error)throw error;
-    const rows=operationalRowsInRange(data||[],start,end),ids=rows.map(r=>r.id).filter(Boolean);let items=[];
+    const data=await fetchAllRows(()=>{let query=sb.from('transactions').select('id,outlet_id,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));if(end)query=query.lt('created_at',operationalRangeUpperBound(end));return query;});
+    const rows=operationalRowsInRange(data,start,end),ids=rows.map(r=>r.id).filter(Boolean);let items=[];
     if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error)throw result.error;items=result.data||[]}
     const byTrx={};items.forEach(item=>{const id=item.transaction_id??item.transactionId??item.trx_id;if(id===undefined||id===null)return;(byTrx[id] ||= []).push(normalizeReportItem(item))});
     return rows.map(r=>({...r,items:byTrx[r.id]||[]}));
@@ -1538,14 +1542,25 @@
   function buildDashboardCharts(rows,previousRows,start,end,previousRange){
     if(typeof Chart==='undefined')return;
     const dayCount=Math.max(1,Math.round((new Date(end+'T00:00:00')-new Date(start+'T00:00:00'))/86400000)+1);
-    const labels=Array.from({length:dayCount},(_,i)=>{const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('id-ID',{weekday:'short',day:'2-digit',month:'short'})});
+    const keys=Array.from({length:dayCount},(_,i)=>shiftDateInput(start,i));
+    const labels=keys.map(k=>dashboardChartDateLabel(k));
     const totals=Array(dayCount).fill(0),previousTotals=Array(dayCount).fill(0);
-    rows.forEach(r=>{const day=Math.round((new Date(reportDayKey(r.created_at)+'T00:00:00')-new Date(start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)totals[day]+=Number(r.total||0)});
-    previousRows.forEach(r=>{const day=Math.round((new Date(reportDayKey(r.created_at)+'T00:00:00')-new Date(previousRange.start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)previousTotals[day]+=Number(r.total||0)});
+    const currentTxDays=new Set(rows.map(r=>r.operational_date||reportDayKey(r.created_at)));
+    const previousTxDays=new Set(previousRows.map(r=>r.operational_date||reportDayKey(r.created_at)));
+    rows.forEach(r=>{const day=keys.indexOf(r.operational_date||reportDayKey(r.created_at));if(day>=0)totals[day]+=Number(r.total||0)});
+    previousRows.forEach(r=>{const key=r.operational_date||reportDayKey(r.created_at);const day=Math.round((new Date(key+'T00:00:00')-new Date(previousRange.start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)previousTotals[day]+=Number(r.total||0)});
+    const currentStatus=operationalDayStatuses(rows,start,end,document.getElementById('dashboardOutlet')?.value||'');
+    const previousStatus=operationalDayStatuses(previousRows,previousRange.start,previousRange.end,document.getElementById('dashboardOutlet')?.value||'');
+    const currentOff=currentStatus.map((status,i)=>status==='off'?0:null),previousOff=previousStatus.map((status,i)=>status==='off'?0:null);
     const currentRangeLabel=dashboardChartRangeLabel({start,end});
     const previousRangeLabel=dashboardChartRangeLabel(previousRange);
     if(dashboardSalesChart)dashboardSalesChart.destroy();
-    dashboardSalesChart=new Chart(document.getElementById('dashboardSalesChart'),{type:'line',data:{labels,datasets:[{label:'Periode ini',data:totals,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.10)',fill:true,tension:.3,borderWidth:3,pointRadius:2},{label:'Periode sebelumnya',data:previousTotals,borderColor:'#a7dfb7',backgroundColor:'rgba(167,223,183,.08)',fill:false,tension:.3,borderWidth:2,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:(items)=>{if(!items.length)return '';const item=items[0],d=new Date((item.datasetIndex===1?previousRange.start:start)+'T00:00:00');d.setDate(d.getDate()+item.dataIndex);const actualEnd=item.datasetIndex===1?previousRange.end:end;const dateKey=localDateInput(d);if(dateKey>actualEnd)return item.dataset.label+': tidak ada tanggal yang sepadan';return `${item.dataset.label} · ${dashboardChartDateLabel(dateKey)}`;},label:item=>`${item.dataset.label}: ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+    dashboardSalesChart=new Chart(document.getElementById('dashboardSalesChart'),{type:'line',data:{labels,datasets:[
+      {label:'Periode ini',data:totals,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.10)',fill:true,tension:.3,borderWidth:3,pointRadius:currentStatus.map(s=>s==='off'?0:2)},
+      {label:'Periode sebelumnya',data:previousTotals,borderColor:'#a7dfb7',backgroundColor:'rgba(167,223,183,.08)',fill:false,tension:.3,borderWidth:2,pointRadius:2},
+      {label:'OFF · periode ini',data:currentOff,borderColor:'transparent',backgroundColor:'#9ca3af',showLine:false,pointStyle:'rectRot',pointRadius:5,pointHoverRadius:7},
+      {label:'OFF · periode sebelumnya',data:previousOff,borderColor:'transparent',backgroundColor:'#cbd5e1',showLine:false,pointStyle:'rectRot',pointRadius:4,pointHoverRadius:6}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{filter:item=>item.text!=='OFF · periode sebelumnya'}},tooltip:{callbacks:{title:(items)=>{if(!items.length)return '';const item=items[0],base=item.datasetIndex===1||item.datasetIndex===3?previousRange.start:start,d=new Date(base+'T00:00:00');d.setDate(d.getDate()+item.dataIndex);const actualEnd=item.datasetIndex===1||item.datasetIndex===3?previousRange.end:end;const dateKey=localDateInput(d);if(dateKey>actualEnd)return item.dataset.label+': tidak ada tanggal yang sepadan';const status=(item.datasetIndex===2?currentStatus:item.datasetIndex===3?previousStatus:null);return `${item.dataset.label} · ${dashboardChartDateLabel(dateKey)}${status&&status[item.dataIndex]==='off'?' · OFF':''}`;},label:item=>item.dataset.label.startsWith('OFF')?'Tidak ada transaksi · OFF':`${item.dataset.label}: ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
     const outletTotals=new Map();
     rows.forEach(r=>{const key=r.outlet_id||'unknown';const x=outletTotals.get(key)||{name:r.outlets?.name||'Tanpa outlet',current:0,previous:0};x.current+=Number(r.total||0);outletTotals.set(key,x)});
     previousRows.forEach(r=>{const key=r.outlet_id||'unknown';const x=outletTotals.get(key)||{name:r.outlets?.name||'Tanpa outlet',current:0,previous:0};x.previous+=Number(r.total||0);outletTotals.set(key,x)});
@@ -1563,11 +1578,8 @@
   async function loadCategoryAnalysis(){
     const outletId=document.getElementById('dashboardOutlet')?.value||'';const {start,end}=categoryDateRange();
     if(start&&end&&start>end){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
-    let query=sb.from('transactions').select('id,outlet_id,created_at').order('created_at',{ascending:true});
-    if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));
-    if(end)query=query.lt('created_at',operationalRangeUpperBound(end));
-    const {data,error}=await query;if(error){notify('Gagal memuat analisis kategori: '+error.message,'err');return}
-    const txs=operationalRowsInRange(data||[],start,end),ids=txs.map(x=>x.id).filter(Boolean);let raw=[];
+    let data;try{data=await fetchAllRows(()=>{let query=sb.from('transactions').select('id,outlet_id,created_at').order('created_at',{ascending:true});if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));if(end)query=query.lt('created_at',operationalRangeUpperBound(end));return query;});}catch(error){notify('Gagal memuat analisis kategori: '+error.message,'err');return}
+    const txs=operationalRowsInRange(data,start,end),ids=txs.map(x=>x.id).filter(Boolean);let raw=[];
     if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error){notify('Detail kategori gagal dimuat: '+result.error.message,'err');return}raw=result.data||[]}
     const txById=new Map(txs.map(t=>[String(t.id),t]));const totals=new Map();const trend=new Map();const productGroups=new Map();
     raw.forEach(item=>{
@@ -1646,14 +1658,8 @@
     const start=document.getElementById('reportStart')?.value||'';
     const end=document.getElementById('reportEnd')?.value||'';
     const filters=selectedPaymentFilters();
-    let query=sb.from('transactions').select('id,outlet_id,cashier_name,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});
-    if(outletId)query=query.eq('outlet_id',outletId);
-    if(start)query=query.gte('created_at',operationalRangeLowerBound(start));
-    if(end)query=query.lt('created_at',operationalRangeUpperBound(end));
-    const {data,error}=await query;
-    if(error){notify(error.message,'err');return}
-
-    const rows=operationalRowsInRange(data||[],start,end).filter(r=>paymentFilterMatch(String(r.channel||''),filters));
+    let data;try{data=await fetchAllRows(()=>{let query=sb.from('transactions').select('id,outlet_id,cashier_name,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));if(end)query=query.lt('created_at',operationalRangeUpperBound(end));return query;});}catch(error){notify(error.message,'err');return}
+    const rows=operationalRowsInRange(data,start,end).filter(r=>paymentFilterMatch(String(r.channel||''),filters));
     const transactionIds=rows.map(r=>r.id).filter(Boolean);
     let itemRows=[];
     if(transactionIds.length){
@@ -1805,8 +1811,8 @@
   function populateInsightOutlets(id){const el=document.getElementById(id);if(!el)return;const current=el.value;el.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.code)})</option>`).join('');if(outlets.some(o=>String(o.id)===String(current)))el.value=current;}
   function localMonthValue(d=getOperationalToday()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
   async function fetchInsightTransactions(start,end,outletId=''){
-    let q=sb.from('transactions').select('id,outlet_id,total,created_at,outlets(name,code)').gte('created_at',operationalRangeLowerBound(start)).lt('created_at',operationalRangeUpperBound(end)).order('created_at',{ascending:true});
-    if(outletId)q=q.eq('outlet_id',outletId);const {data,error}=await q;if(error)throw error;return operationalRowsInRange(data||[],start,end);
+    const data=await fetchAllRows(()=>{let q=sb.from('transactions').select('id,outlet_id,total,created_at,outlets(name,code)').gte('created_at',operationalRangeLowerBound(start)).lt('created_at',operationalRangeUpperBound(end)).order('created_at',{ascending:true});if(outletId)q=q.eq('outlet_id',outletId);return q;});
+    return operationalRowsInRange(data,start,end);
   }
   async function fetchInsightItems(tx){
     const ids=(tx||[]).map(x=>x.id);let raw=[];
@@ -1828,6 +1834,9 @@
     try{
       const [curTx,prevTx]=await Promise.all([fetchInsightTransactions(range.start,range.end,outletId),fetchInsightTransactions(range.prevStart,range.prevEnd,outletId)]);
       const [curItems,prevItems]=await Promise.all([fetchInsightItems(curTx),fetchInsightItems(prevTx)]),curMap=aggregateInsightProducts(curItems),prevMap=aggregateInsightProducts(prevItems);
+      const curStatus=operationalDayStatuses(curTx,range.start,range.end,outletId),prevStatus=operationalDayStatuses(prevTx,range.prevStart,range.prevEnd,outletId);
+      const currentOperatingDays=curStatus.filter(x=>x==='operasional').length,previousOperatingDays=prevStatus.filter(x=>x==='operasional').length;
+      if(!currentOperatingDays){document.getElementById('unsoldCount').textContent='—';document.getElementById('unsoldCountNote').textContent='Tidak ada hari operasional';document.getElementById('unsoldDecline').textContent='—';document.getElementById('unsoldGrowing').textContent='—';document.getElementById('unsoldTotal').textContent=menuItems.filter(m=>m.is_active!==false).length.toLocaleString('id-ID');document.getElementById('unsoldRows').innerHTML='<tr><td colspan="7" class="dashboard-empty">Periode ini tidak memiliki hari operasional. Produk tidak diklasifikasikan sebagai tidak laku.</td></tr>';document.getElementById('unsoldConclusion').textContent='Tidak ada hari operasional pada periode ini, sehingga analisis produk tidak laku dilewati.';if(unsoldChart)unsoldChart.destroy();if(unsoldCompareChart)unsoldCompareChart.destroy();return;}
       const active=menuItems.filter(m=>m.is_active!==false),rows=active.map(m=>{const c=curMap.get(String(m.id))||{qty:0,revenue:0},p=prevMap.get(String(m.id))||{qty:0,revenue:0};const change=p.qty?pctChange(c.qty,p.qty):(c.qty?100:0);let status=c.qty===0?'Tidak terjual':c.qty<p.qty?'Menurun':c.qty>p.qty?'Meningkat':'Stabil';return {m,c,p,change,status}}).sort((a,b)=>a.c.qty-b.c.qty||a.c.revenue-b.c.revenue);
       const noSale=rows.filter(x=>x.c.qty===0),decline=rows.filter(x=>x.c.qty<x.p.qty),growth=rows.filter(x=>x.c.qty>x.p.qty);
       document.getElementById('unsoldCount').textContent=noSale.length.toLocaleString('id-ID');document.getElementById('unsoldCountNote').textContent=range.label;document.getElementById('unsoldDecline').textContent=decline.length.toLocaleString('id-ID');document.getElementById('unsoldGrowing').textContent=growth.length.toLocaleString('id-ID');document.getElementById('unsoldTotal').textContent=active.length.toLocaleString('id-ID');
@@ -1914,11 +1923,14 @@
       const {data:targetRows,error:targetError}=await sb.from('sales_targets').select('outlet_id,target_amount').eq('target_month',monthDate);
       if(targetError)throw new Error('Gagal mengambil target dari database: '+targetError.message);
       const targets={};(targetRows||[]).forEach(r=>targets[String(r.outlet_id)]=Number(r.target_amount||0));
-      const tx=await fetchInsightTransactions(start,end,''),actualBy={};
-      tx.forEach(t=>{const id=String(t.outlet_id||'');actualBy[id]=(actualBy[id]||0)+Number(t.total||0)});
-      const daysInMonth=new Date(year,mon,0).getDate(),elapsed=isCurrent?today.getDate():daysInMonth,totalTarget=outlets.reduce((a,o)=>a+Number(targets[o.id]||0),0),totalActual=Object.values(actualBy).reduce((a,v)=>a+v,0),forecast=isCurrent&&elapsed?totalActual/daysInMonth*daysInMonth/elapsed*daysInMonth:totalActual;
-      document.getElementById('targetTotal').textContent=money(totalTarget);document.getElementById('targetActual').textContent=money(totalActual);document.getElementById('targetForecast').textContent=money(forecast);document.getElementById('targetForecastNote').textContent=isCurrent?'Proyeksi sederhana berdasarkan rata-rata omzet harian.':'Realisasi bulan terpilih.';
-      document.getElementById('targetOutletRows').innerHTML=outlets.length?outlets.map(o=>{const target=Number(targets[o.id]||0),actual=actualBy[o.id]||0,pct=target?actual/target*100:0,proj=isCurrent&&elapsed?actual/elapsed*daysInMonth:actual;return `<div class="target-row"><div><strong>${esc(o.name)}</strong><div class="insight-muted">${esc(o.code||'')}</div></div><div><label>Target omzet</label><input class="target-input" type="text" inputmode="numeric" data-target-outlet="${esc(o.id)}" value="${target?Number(target).toLocaleString('id-ID'):''}" oninput="formatTargetInput(this)" placeholder="Masukkan target"></div><div class="target-progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${pct.toFixed(1)}%</strong><span>${money(actual)} / ${money(target)}</span></div><div class="target-progress"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div><div class="insight-muted">Proyeksi: ${money(proj)}</div></div><div><span class="pill">${target&&actual>=target?'Tercapai':'Berjalan'}</span></div></div>`}).join(''):'<div class="dashboard-empty">Belum ada outlet.</div>';
+      const tx=await fetchInsightTransactions(start,end,''),actualBy={},operatingDaysBy={};
+      tx.forEach(t=>{const id=String(t.outlet_id||'');actualBy[id]=(actualBy[id]||0)+Number(t.total||0);operatingDaysBy[id]||=new Set();operatingDaysBy[id].add(t.operational_date||getOperationalDate(t.created_at));});
+      const daysInMonth=new Date(year,mon,0).getDate(),elapsed=isCurrent?today.getDate():daysInMonth,totalTarget=outlets.reduce((a,o)=>a+Number(targets[o.id]||0),0),totalActual=Object.values(actualBy).reduce((a,v)=>a+v,0);
+      const forecastByOutlet={};outlets.forEach(o=>{const activeDays=operatingDaysBy[o.id]?.size||0,actual=actualBy[o.id]||0;const avgPerOperatingDay=activeDays?actual/activeDays:0;const projectedOperatingDays=isCurrent&&elapsed&&activeDays?(activeDays/elapsed)*daysInMonth:activeDays;forecastByOutlet[o.id]=isCurrent?avgPerOperatingDay*projectedOperatingDays:actual;});
+      const forecast=outlets.reduce((sum,o)=>sum+(forecastByOutlet[o.id]||0),0);
+      const totalOperatingDays=[...new Set(tx.map(t=>t.operational_date||getOperationalDate(t.created_at)))].length;
+      document.getElementById('targetTotal').textContent=money(totalTarget);document.getElementById('targetActual').textContent=money(totalActual);document.getElementById('targetForecast').textContent=money(forecast);document.getElementById('targetForecastNote').textContent=isCurrent?`Proyeksi memakai rata-rata hari operasional (${totalOperatingDays} hari aktif terdeteksi); hari OFF dikeluarkan dari rata-rata.`:'Realisasi bulan terpilih; rata-rata per hari hanya memakai hari operasional.';
+      document.getElementById('targetOutletRows').innerHTML=outlets.length?outlets.map(o=>{const target=Number(targets[o.id]||0),actual=actualBy[o.id]||0,activeDays=operatingDaysBy[o.id]?.size||0,avg=activeDays?actual/activeDays:0,pct=target?actual/target*100:0,proj=forecastByOutlet[o.id]||0;return `<div class="target-row"><div><strong>${esc(o.name)}</strong><div class="insight-muted">${esc(o.code||'')}</div></div><div><label>Target omzet</label><input class="target-input" type="text" inputmode="numeric" data-target-outlet="${esc(o.id)}" value="${target?Number(target).toLocaleString('id-ID'):''}" oninput="formatTargetInput(this)" placeholder="Masukkan target"></div><div class="target-progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${pct.toFixed(1)}%</strong><span>${money(actual)} / ${money(target)}</span></div><div class="target-progress"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div><div class="insight-muted">Rata-rata hari aktif (${activeDays} hari): ${money(avg)}</div><div class="insight-muted">Proyeksi: ${money(proj)}</div></div><div><span class="pill">${target&&actual>=target?'Tercapai':'Berjalan'}</span></div></div>`}).join(''):'<div class="dashboard-empty">Belum ada outlet.</div>';
       targetOutletChart=paintInsightChart(targetOutletChart,'targetOutletChart',{type:'bar',data:{labels:outlets.map(o=>o.name),datasets:[{label:'Realisasi',data:outlets.map(o=>actualBy[o.id]||0),backgroundColor:'#dc2626',borderRadius:6},{label:'Target',data:outlets.map(o=>Number(targets[o.id]||0)),backgroundColor:'#d6b894',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
     }catch(e){notify('Gagal memuat target penjualan: '+(e.message||e),'err');}
   }
