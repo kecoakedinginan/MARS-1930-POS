@@ -2909,7 +2909,7 @@
       original.parentNode.insertBefore(placeholder,original);
       activeMobileDetail={original,placeholder};
       heading.textContent=title;body.replaceChildren();body.appendChild(original);
-      backdrop.classList.add('show');backdrop.setAttribute('aria-hidden','false');
+      backdrop.classList.add('show');backdrop.style.setProperty('display','flex','important');backdrop.setAttribute('aria-hidden','false');
       document.body.style.overflow='hidden';
       resizeMobileDetailCharts(original);
     }
@@ -2920,7 +2920,7 @@
         if(placeholder.parentNode)placeholder.parentNode.insertBefore(original,placeholder);
         placeholder.remove();activeMobileDetail=null;
       }
-      backdrop?.classList.remove('show');backdrop?.setAttribute('aria-hidden','true');
+      backdrop?.classList.remove('show');backdrop?.style.setProperty('display','none','important');backdrop?.setAttribute('aria-hidden','true');
       document.body.style.overflow='';
     }
     window.closeMobileDetail=closeMobileDetail;
