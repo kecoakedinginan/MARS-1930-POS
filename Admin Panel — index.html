@@ -494,6 +494,7 @@
         font-size:14px!important;font-weight:850!important;box-shadow:none!important
       }
       #tab-dashboard .mobile-conclusion-icon{font-size:19px;line-height:1}
+      #tab-dashboard .mobile-conclusion-label{display:inline!important}
       #tab-dashboard .desktop-conclusion-label{display:none}
       #tab-dashboard .mobile-detail-action-launcher{
         display:flex!important;align-items:center;justify-content:center;gap:10px;
@@ -689,7 +690,7 @@
           <div class="dashboard-kpi"><div class="dashboard-kpi-label">Outlet Aktif</div><div class="dashboard-kpi-value" id="dashboardOutlets">0</div><div class="comparison-note" id="dashboardOutletsCompare">Outlet aktif pada sistem</div></div>
         </div>
         <div class="grid grid2" style="margin-top:14px">
-          <div class="card mobile-conclusion-card" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:14px"><div><h3 style="margin:0 0 5px">Kesimpulan Otomatis</h3><p class="muted" style="margin:0;font-size:12px">Analisis mengikuti periode dan outlet yang dipilih.</p></div><button type="button" class="primary" onclick="openDashboardConclusion()"><span class="mobile-conclusion-icon" aria-hidden="true">✦</span><span class="mobile-conclusion-label">Kesimpulan</span><span class="desktop-conclusion-label">Lihat Kesimpulan</span></button></div>
+          <div class="card mobile-conclusion-card" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:14px"><div><h3 style="margin:0 0 5px">Kesimpulan Otomatis</h3><p class="muted" style="margin:0;font-size:12px">Analisis mengikuti periode dan outlet yang dipilih.</p></div><button type="button" class="primary" onclick="openDashboardConclusion()"><span class="mobile-conclusion-icon" aria-hidden="true">✦</span><span class="mobile-conclusion-label" style="display:none">Kesimpulan</span><span class="desktop-conclusion-label">Lihat Kesimpulan</span></button></div>
           <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Kalender Penjualan</h3><span class="pill" id="dashboardCalendarLabel">Periode terpilih</span></div><div id="dashboardSalesCalendar" class="sales-calendar-grid"></div><div class="muted" style="font-size:11px;margin-top:8px">Warna menunjukkan omzet; OFF tidak dihitung sebagai hari operasional.</div></div>
         </div>
         <div class="grid grid2" style="margin-top:14px">
