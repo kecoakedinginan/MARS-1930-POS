@@ -11,7 +11,7 @@
     :root{--bg:#f6f8fc;--surface:#fff;--surface2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#dbe3ee;--primary:#10b981;--primary2:#059669;--danger:#ef4444;--shadow:0 12px 32px rgba(15,23,42,.08);--radius:20px}
     *{box-sizing:border-box}
     body{margin:0;background:radial-gradient(circle at 10% 0%,rgba(16,185,129,.08),transparent 24rem),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    .wrap{max-width:1150px;margin:auto;padding:18px}.hidden{display:none!important}
+    .wrap{width:100%;max-width:1680px;margin:auto;padding:clamp(10px,1.6vw,26px)}.hidden{display:none!important}
     .top{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--primary);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);display:flex;justify-content:space-between;gap:16px;align-items:center}
     .brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:rgba(16,185,129,.12);display:grid;place-items:center;color:var(--primary);font-weight:900}
     h1,h2,h3,h4,p{margin:0}.muted{color:var(--muted);font-size:13px}.user{font-size:13px;color:var(--muted)}
@@ -118,6 +118,31 @@
 
     @media(min-width:1400px){.wrap{max-width:1500px}.dashboard-chart-wrap{height:320px}.insight-chart .dashboard-chart-wrap{height:300px}}
     @media(max-width:520px){.dashboard-filters{grid-template-columns:1fr!important}.dashboard-kpis{gap:8px}.dashboard-kpi{padding:12px}.dashboard-chart-wrap{height:230px}.dashboard-section-title{align-items:flex-start;flex-wrap:wrap}.target-input{max-width:100%;width:100%}.target-row{gap:9px;padding:11px}}
+
+    /* Navigasi utama dan panel pengaturan */
+    .nav-shell{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:17px;box-shadow:0 5px 18px rgba(15,23,42,.045)}
+    .tabs-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+    .tabs-main .tab{min-height:42px;padding:9px 12px;border-radius:11px;font-size:12px;flex:1 1 auto}
+    .nav-settings{flex:0 0 auto;border-left:1px solid var(--border);padding-left:10px}
+    .settings-trigger{width:44px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:12px}
+    .settings-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .settings-trigger.active,.settings-trigger[aria-expanded="true"]{background:rgba(16,185,129,.1);color:var(--primary2);border-color:rgba(16,185,129,.35)}
+    .settings-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:240;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+    .settings-backdrop.open{opacity:1;visibility:visible}
+    .settings-drawer{position:fixed;z-index:241;top:0;right:0;width:min(340px,88vw);height:100dvh;background:var(--surface);border-left:1px solid var(--border);box-shadow:-18px 0 48px rgba(15,23,42,.18);padding:22px;transform:translateX(105%);transition:transform .24s ease;display:flex;flex-direction:column;gap:14px}
+    .settings-drawer.open{transform:translateX(0)}
+    .settings-drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border)}
+    .settings-drawer-close{width:38px;height:38px;min-height:38px;padding:0;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:20px}
+    .settings-nav-item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 12px;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:13px;color:var(--text);font-weight:800}
+    .settings-nav-item svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .dashboard-payment-chart-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;margin-top:14px;align-items:stretch}
+    .dashboard-payment-chart-grid>.card{margin-top:0;min-width:0}
+    .dashboard-payment-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .dashboard-payment{min-width:0}
+    .dashboard-payment-chart-grid .dashboard-chart-wrap{height:270px;max-width:100%;margin:auto}
+    @media(max-width:900px){.dashboard-payment-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-payment-chart-grid>.card:first-child{grid-column:1/-1}}
+    @media(max-width:620px){.nav-shell{align-items:flex-start;padding:7px;gap:7px}.tabs-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tabs-main .tab{width:100%;min-width:0;min-height:42px;padding:8px 7px;font-size:10px;white-space:normal}.nav-settings{padding-left:7px}.settings-trigger{width:38px;height:38px;min-height:38px}.dashboard-payment-chart-grid{grid-template-columns:minmax(0,1fr)}.dashboard-payment-chart-grid>.card:first-child{grid-column:auto}.dashboard-payment-list{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-payment-chart-grid .dashboard-chart-wrap{height:235px}}
+    @media(min-width:1500px){.wrap{max-width:1800px;padding:28px 34px}.dashboard-payment-chart-grid .dashboard-chart-wrap{height:310px}}
   </style>
 </head>
 <body>
@@ -140,19 +165,26 @@
         <div style="display:flex;gap:10px;align-items:center"><span id="adminEmail" class="user"></span><button class="secondary" type="button" onclick="signOut()">Keluar</button></div>
       </header>
 
-      <div class="tabs">
-        <button id="tabBtnDashboard" class="tab active" type="button" onclick="showTab('dashboard')">Dashboard</button>
-        <button id="tabBtnOutlets" class="tab" type="button" onclick="showTab('outlets')">Outlet</button>
-        <button id="tabBtnCashiers" class="tab" type="button" onclick="showTab('cashiers')">Manajemen Kasir</button>
-        <button id="tabBtnCategories" class="tab" type="button" onclick="showTab('categories')">Kategori</button>
-        <button id="tabBtnMenu" class="tab" type="button" onclick="showTab('menu')">Menu</button>
-        <button id="tabBtnProductSearch" class="tab" type="button" onclick="showTab('productsearch')">Pencarian Produk</button>
-        <button id="tabBtnUnsold" class="tab" type="button" onclick="showTab('unsold')">Produk Tidak Laku</button>
-        <button id="tabBtnApc" class="tab" type="button" onclick="showTab('apc')">Analisis APC</button>
-        <button id="tabBtnTargets" class="tab" type="button" onclick="showTab('targets')">Target Penjualan</button>
-        <button id="tabBtnReports" class="tab" type="button" onclick="showTab('reports')">Laporan</button>
-        <button id="tabBtnSettings" class="tab" type="button" onclick="showTab('settings')">Pengaturan Global</button>
-      </div>
+      <nav class="nav-shell" aria-label="Navigasi Admin">
+        <div class="tabs-main">
+          <button id="tabBtnDashboard" class="tab active" type="button" onclick="showTab('dashboard')">Dashboard</button>
+          <button id="tabBtnOutlets" class="tab" type="button" onclick="showTab('outlets')">Outlet</button>
+          <button id="tabBtnReports" class="tab" type="button" onclick="showTab('reports')">Laporan</button>
+          <button id="tabBtnProductSearch" class="tab" type="button" onclick="showTab('productsearch')">Pencarian Produk</button>
+          <button id="tabBtnApc" class="tab" type="button" onclick="showTab('apc')">Analisis APC</button>
+          <button id="tabBtnTargets" class="tab" type="button" onclick="showTab('targets')">Target Penjualan</button>
+          <button id="tabBtnUnsold" class="tab" type="button" onclick="showTab('unsold')">Produk Tidak Laku</button>
+        </div>
+        <div class="nav-settings"><button id="tabBtnSettings" class="settings-trigger" type="button" aria-label="Buka pengaturan" aria-expanded="false" onclick="toggleSettingsDrawer()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.72.5l-.06.06h-3.4l-.03-.08a1.7 1.7 0 0 0-1.5-1.05 1.7 1.7 0 0 0-1.5 1.05l-.03.08H6.38l-.06-.06a1.7 1.7 0 0 0-1.72-.5l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 3.22 15l-.08-.03v-3.4l.08-.03a1.7 1.7 0 0 0 1.05-1.5 1.7 1.7 0 0 0-1.05-1.5l-.08-.03 1.7-2.94.08.02a1.7 1.7 0 0 0 1.72-.5l.06-.06h3.4l.03.08a1.7 1.7 0 0 0 1.5 1.05 1.7 1.7 0 0 0 1.5-1.05l.03-.08h3.4l.06.06a1.7 1.7 0 0 0 1.72.5l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 20.78 12l.08.03v3.4z"/></svg></button></div>
+      </nav>
+      <div id="settingsBackdrop" class="settings-backdrop" onclick="closeSettingsDrawer()"></div>
+      <aside id="settingsDrawer" class="settings-drawer" aria-label="Menu pengaturan" aria-hidden="true">
+        <div class="settings-drawer-head"><div><h2 style="font-size:19px">Pengaturan</h2><p class="muted">Kelola konfigurasi Admin MARS</p></div><button class="settings-drawer-close" type="button" aria-label="Tutup" onclick="closeSettingsDrawer()">×</button></div>
+        <button id="tabBtnCashiers" class="settings-nav-item" type="button" onclick="showTab('cashiers')"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6m3-3h-6"/></svg>Manajemen Kasir</button>
+        <button id="tabBtnCategories" class="settings-nav-item" type="button" onclick="showTab('categories')"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 11 3.8H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8zM7.5 7.5h.01"/></svg>Kategori</button>
+        <button id="tabBtnMenu" class="settings-nav-item" type="button" onclick="showTab('menu')"><svg viewBox="0 0 24 24"><path d="M3 2v8m4-8v8M3 6h4m-2 4v12M14 2v20m0-20c4 2 5 6 5 10h-5"/></svg>Menu</button>
+        <button id="tabBtnGlobalSettings" class="settings-nav-item" type="button" onclick="showTab('settings')"><svg viewBox="0 0 24 24"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 10h6m2 2h6m2 4h6"/></svg>Pengaturan Global</button>
+      </aside>
 
       <section id="tab-dashboard" class="card" style="background:transparent;border:0;box-shadow:none;padding:0;margin-top:16px">
         <div class="dashboard-head">
@@ -178,10 +210,10 @@
           <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Tren Penjualan</h3><div class="dashboard-compare-legend"><span><i class="dashboard-compare-dot" style="background:#059669"></i>Periode ini</span><span><i class="dashboard-compare-dot" style="background:#a7dfb7"></i>Periode sebelumnya</span></div></div><div class="dashboard-chart-wrap"><canvas id="dashboardSalesChart"></canvas></div></div>
           <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Performa Outlet</h3><div class="dashboard-compare-legend"><span><i class="dashboard-compare-dot" style="background:#059669"></i>Periode ini</span><span><i class="dashboard-compare-dot" style="background:#a7dfb7"></i>Sebelumnya</span></div></div><div class="dashboard-chart-wrap"><canvas id="dashboardOutletChart"></canvas></div></div>
         </div>
-        <div class="grid grid2" style="margin-top:14px">
-          <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Produk Paling Laku</h3><span class="pill">Top 5</span></div><div class="report-table-wrap"><table class="dashboard-table top-products-table"><thead><tr><th style="width:42px">#</th><th>Produk</th><th>Kategori</th><th class="dashboard-number">Jumlah</th></tr></thead><tbody id="dashboardTopProducts"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
-          <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Uang Masuk per Pembayaran</h3><span class="pill">Channel</span></div><div id="dashboardPayments" class="grid" style="gap:8px"><div class="dashboard-empty">Memuat data...</div></div></div>
-          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Offline vs Online</h3><span class="pill">Omzet</span></div><div class="dashboard-chart-wrap"><canvas id="dashboardChannelChart"></canvas></div></div>
+        <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Produk Paling Laku</h3><span class="pill">Top 5</span></div><div class="report-table-wrap"><table class="dashboard-table top-products-table"><thead><tr><th style="width:42px">#</th><th>Produk</th><th>Kategori</th><th class="dashboard-number">Jumlah</th></tr></thead><tbody id="dashboardTopProducts"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
+        <div class="dashboard-payment-chart-grid">
+          <div class="card"><div class="dashboard-section-title"><h3>Uang Masuk per Pembayaran</h3><span class="pill">Channel</span></div><div id="dashboardPayments" class="dashboard-payment-list"><div class="dashboard-empty">Memuat data...</div></div></div>
+          <div class="card chart-card"><div class="dashboard-section-title"><h3>Offline vs Online</h3><span class="pill">Omzet</span></div><div class="dashboard-chart-wrap"><canvas id="dashboardChannelChart"></canvas></div></div>
         </div>
         <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Ringkasan Outlet</h3><span class="pill">Sesuai Filter</span></div><div class="report-table-wrap"><table class="dashboard-table"><thead><tr><th>Outlet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">Omzet</th></tr></thead><tbody id="dashboardOutletSummary"><tr><td colspan="3" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
 
@@ -542,7 +574,7 @@
   }
   function setLoginMsg(msg,err=false){const el=document.getElementById('loginMsg');el.textContent=msg;el.style.color=err?'#b91c1c':'var(--muted)'}
   function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  function money(v){return 'Rp '+Number(v||0).toLocaleString('id-ID')}
+  function money(v){return 'Rp '+Math.round(Number(v||0)).toLocaleString('id-ID')}
 
   async function signIn(){
     const email=document.getElementById('loginEmail').value.trim(); const password=document.getElementById('loginPassword').value;
@@ -729,6 +761,20 @@
     finally{if(btn)btn.disabled=false}
   }
 
+  function toggleSettingsDrawer(){
+    const drawer=document.getElementById('settingsDrawer'),backdrop=document.getElementById('settingsBackdrop'),trigger=document.getElementById('tabBtnSettings');
+    if(!drawer||!backdrop||!trigger)return;
+    const opening=!drawer.classList.contains('open');
+    drawer.classList.toggle('open',opening);backdrop.classList.toggle('open',opening);
+    drawer.setAttribute('aria-hidden',String(!opening));trigger.setAttribute('aria-expanded',String(opening));
+  }
+  function closeSettingsDrawer(){
+    const drawer=document.getElementById('settingsDrawer'),backdrop=document.getElementById('settingsBackdrop'),trigger=document.getElementById('tabBtnSettings');
+    if(drawer){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true')}
+    if(backdrop)backdrop.classList.remove('open');if(trigger)trigger.setAttribute('aria-expanded','false');
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettingsDrawer()});
+
   function showTab(tab){
     ['dashboard','outlets','cashiers','categories','menu','productsearch','unsold','apc','targets','reports','settings'].forEach(x=>{
       const p=document.getElementById('tab-'+x); const b=document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1));
@@ -743,6 +789,8 @@
     if(tab==='apc'){populateInsightOutlets('apcOutlet');loadApcAnalysis();}
     if(tab==='targets'){initTargetMonth();loadSalesTargets();}
     if(tab==='reports'){populateReportOutlet();loadReports();}
+    const settingsTrigger=document.getElementById('tabBtnSettings');if(settingsTrigger)settingsTrigger.classList.toggle('active',['cashiers','categories','menu','settings'].includes(tab));const globalSettingsButton=document.getElementById('tabBtnGlobalSettings');if(globalSettingsButton)globalSettingsButton.classList.toggle('active',tab==='settings');
+    closeSettingsDrawer();
     if(tab==='settings')loadGlobalSettings();
   }
   async function loadAll(){
@@ -1473,10 +1521,10 @@
     const outletData=[...outletTotals.values()].sort((a,b)=>b.current-a.current);
     if(dashboardOutletChart)dashboardOutletChart.destroy();
     dashboardOutletChart=new Chart(document.getElementById('dashboardOutletChart'),{type:'bar',data:{labels:outletData.map(x=>x.name),datasets:[{label:'Periode ini',data:outletData.map(x=>x.current),backgroundColor:'rgba(5,150,105,.85)',borderRadius:6},{label:'Periode sebelumnya',data:outletData.map(x=>x.previous),backgroundColor:'rgba(167,223,183,.95)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?`Outlet: ${items[0].label}`:'',label:item=>`${item.dataset.label} (${item.datasetIndex===0?currentRangeLabel:previousRangeLabel}): ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
-    const offline=rows.filter(r=>String(r.channel||'').toLowerCase()==='cash').reduce((sum,r)=>sum+Number(r.total||0),0);
-    const online=rows.filter(r=>String(r.channel||'').toLowerCase()!=='cash').reduce((sum,r)=>sum+Number(r.total||0),0);
+    const offline=rows.filter(r=>['cash','qris'].includes(String(r.channel||'').trim().toLowerCase())).reduce((sum,r)=>sum+Number(r.total||0),0);
+    const online=rows.filter(r=>!['cash','qris'].includes(String(r.channel||'').trim().toLowerCase())).reduce((sum,r)=>sum+Number(r.total||0),0);
     if(dashboardChannelChart)dashboardChannelChart.destroy();
-    dashboardChannelChart=new Chart(document.getElementById('dashboardChannelChart'),{type:'doughnut',data:{labels:['Offline (Cash)','Online (QRIS/Grab/Shopee/Gofood)'],datasets:[{data:[offline,online],backgroundColor:['#059669','#3b82f6'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:item=>`${item.label}: ${money(item.raw)}`}}}}});
+    dashboardChannelChart=new Chart(document.getElementById('dashboardChannelChart'),{type:'doughnut',data:{labels:['Offline (Cash + QRIS)','Online (Grab + Shopee + Gofood)'],datasets:[{data:[offline,online],backgroundColor:['#059669','#3b82f6'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14}},tooltip:{callbacks:{label:item=>`${item.label}: ${money(item.raw)}`}}}}});
   }
 
   function categoryDateRange(){ return dashboardDateRange(); }
@@ -1695,7 +1743,7 @@
   function buildCharts(rows){
     if(typeof Chart==='undefined')return;
     const keys=[...new Set(rows.map(r=>reportDayKey(r.created_at)).filter(Boolean))].sort();
-    const labels=keys.map(k=>new Date(k+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short'}));
+    const labels=keys.map(k=>{const d=new Date(k+'T00:00:00');return d.toLocaleDateString('id-ID',{weekday:'short',day:'2-digit',month:'short'});});
     const totals=keys.map(k=>rows.filter(r=>reportDayKey(r.created_at)===k).reduce((s,r)=>s+Number(r.total||0),0));
     if(totalBarChart)totalBarChart.destroy();
     if(outletLineChart)outletLineChart.destroy();
