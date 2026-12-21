@@ -191,6 +191,14 @@
     @media(max-width:620px){.report-export-actions{width:100%}.report-export-actions button{flex:1}.section-title{flex-wrap:wrap}}
 
 
+
+    .dashboard-channel-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+    .dashboard-channel-stat{padding:10px 11px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);min-width:0}
+    .dashboard-channel-stat span{display:block;font-size:11px;color:var(--muted);font-weight:750}
+    .dashboard-channel-stat strong{display:block;font-size:17px;margin-top:3px;overflow-wrap:anywhere}
+    .dashboard-channel-stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    .dashboard-channel-stat.offline strong{color:var(--primary2)}
+    .dashboard-channel-stat.online strong{color:#3b82f6}
     /* Mobile Admin MARS — responsive layer only; desktop styles remain untouched */
     .mobile-admin-subnav,.mobile-admin-bottom{display:none}
     @media(max-width:620px){
@@ -339,7 +347,7 @@
         <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Produk Paling Laku</h3><span class="pill">Top 5</span></div><div class="report-table-wrap"><table class="dashboard-table top-products-table"><thead><tr><th style="width:42px">#</th><th>Produk</th><th>Kategori</th><th class="dashboard-number">Jumlah</th></tr></thead><tbody id="dashboardTopProducts"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
         <div class="dashboard-payment-chart-grid">
           <div class="card"><div class="dashboard-section-title"><h3>Uang Masuk per Pembayaran</h3><span class="pill">Channel</span></div><div id="dashboardPayments" class="dashboard-payment-list"><div class="dashboard-empty">Memuat data...</div></div></div>
-          <div class="card chart-card"><div class="dashboard-section-title"><h3>Offline vs Online</h3><span class="pill">Omzet</span></div><div class="dashboard-chart-wrap"><canvas id="dashboardChannelChart"></canvas></div></div>
+          <div class="card chart-card"><div class="dashboard-section-title"><h3>Offline vs Online</h3><span class="pill">Omzet</span></div><div class="dashboard-chart-wrap"><canvas id="dashboardChannelChart"></canvas></div><div id="dashboardChannelSummary" class="dashboard-channel-summary" aria-live="polite"></div></div>
         </div>
         <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Ringkasan Outlet</h3><span class="pill">Sesuai Filter</span></div><div class="report-table-wrap"><table class="dashboard-table"><thead><tr><th>Outlet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">Omzet</th></tr></thead><tbody id="dashboardOutletSummary"><tr><td colspan="3" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
 
@@ -1794,8 +1802,10 @@
     dashboardOutletChart=new Chart(document.getElementById('dashboardOutletChart'),{type:'bar',data:{labels:outletData.map(x=>x.name),datasets:[{label:'Periode ini',data:outletData.map(x=>x.current),backgroundColor:'rgba(5,150,105,.85)',borderRadius:6},{label:'Periode sebelumnya',data:outletData.map(x=>x.previous),backgroundColor:'rgba(167,223,183,.95)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?`Outlet: ${items[0].label}`:'',label:item=>`${item.dataset.label} (${item.datasetIndex===0?currentRangeLabel:previousRangeLabel}): ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
     const offline=rows.filter(r=>['cash','qris'].includes(String(r.channel||'').trim().toLowerCase())).reduce((sum,r)=>sum+Number(r.total||0),0);
     const online=rows.filter(r=>!['cash','qris'].includes(String(r.channel||'').trim().toLowerCase())).reduce((sum,r)=>sum+Number(r.total||0),0);
+    const channelTotal=offline+online,offlinePct=channelTotal?offline/channelTotal*100:0,onlinePct=channelTotal?online/channelTotal*100:0;
+    const channelSummary=document.getElementById('dashboardChannelSummary');if(channelSummary)channelSummary.innerHTML=`<div class="dashboard-channel-stat offline"><span>Offline · Cash + QRIS</span><strong>${offlinePct.toFixed(1).replace('.',',')}%</strong><small>${money(offline)}</small></div><div class="dashboard-channel-stat online"><span>Online · Metode lainnya</span><strong>${onlinePct.toFixed(1).replace('.',',')}%</strong><small>${money(online)}</small></div>`;
     if(dashboardChannelChart)dashboardChannelChart.destroy();
-    dashboardChannelChart=new Chart(document.getElementById('dashboardChannelChart'),{type:'doughnut',data:{labels:['Offline (Cash + QRIS)','Online (Grab + Shopee + Gofood)'],datasets:[{data:[offline,online],backgroundColor:['#059669','#3b82f6'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14}},tooltip:{callbacks:{label:item=>`${item.label}: ${money(item.raw)}`}}}}});
+    dashboardChannelChart=new Chart(document.getElementById('dashboardChannelChart'),{type:'doughnut',data:{labels:['Offline (Cash + QRIS)','Online (metode lainnya)'],datasets:[{data:[offline,online],backgroundColor:['#059669','#3b82f6'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14}},tooltip:{callbacks:{label:item=>`${item.label}: ${money(item.raw)} (${channelTotal?((item.raw/channelTotal)*100).toFixed(1).replace('.',','):0}%)`}}}}});
   }
 
   function categoryDateRange(){ return dashboardDateRange(); }
