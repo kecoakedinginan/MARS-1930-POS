@@ -116,6 +116,8 @@
   
     .insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.insight-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}.insight-value{font-size:clamp(20px,2.5vw,28px);font-weight:900;margin-top:7px}.insight-muted{font-size:12px;color:var(--muted);margin-top:5px}.insight-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0}.insight-toolbar>div{min-width:150px;flex:1}.insight-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.insight-chart{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}.insight-chart .dashboard-chart-wrap{height:260px}.insight-chart.full{grid-column:1/-1}.insight-table{width:100%;border-collapse:collapse;font-size:13px}.insight-table th,.insight-table td{padding:11px 9px;border-bottom:1px solid var(--border);text-align:left}.insight-table th{font-size:11px;color:var(--muted)}.target-row{display:grid;grid-template-columns:1.2fr 1fr 1.5fr 130px;gap:12px;align-items:center;padding:13px;border-bottom:1px solid var(--border)}.target-progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}.target-progress span{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b);border-radius:99px}.target-input{max-width:150px}@media(max-width:820px){.insight-chart-grid{grid-template-columns:1fr}.insight-chart.full{grid-column:auto}.insight-grid{grid-template-columns:1fr 1fr}.target-row{grid-template-columns:1fr 1fr}.target-row .target-progress-wrap{grid-column:1/-1}}@media(max-width:520px){.insight-grid{grid-template-columns:1fr 1fr}.target-row{grid-template-columns:1fr 1fr}}
 
+    @media(min-width:1400px){.wrap{max-width:1500px}.dashboard-chart-wrap{height:320px}.insight-chart .dashboard-chart-wrap{height:300px}}
+    @media(max-width:520px){.dashboard-filters{grid-template-columns:1fr!important}.dashboard-kpis{gap:8px}.dashboard-kpi{padding:12px}.dashboard-chart-wrap{height:230px}.dashboard-section-title{align-items:flex-start;flex-wrap:wrap}.target-input{max-width:100%;width:100%}.target-row{gap:9px;padding:11px}}
   </style>
 </head>
 <body>
@@ -159,7 +161,7 @@
         </div>
         <div class="card" style="margin-top:14px;box-shadow:none;background:var(--surface2)">
           <div class="dashboard-filters">
-            <div><label>Periode</label><select id="dashboardPeriod" onchange="handleDashboardPeriodChange()"><option value="today">Hari ini</option><option value="7days">7 hari terakhir</option><option value="month" selected>Bulan ini</option><option value="custom">Pilih tanggal</option></select></div>
+            <div><label>Periode</label><select id="dashboardPeriod" onchange="handleDashboardPeriodChange()"><option value="today">Hari ini</option><option value="yesterday">Kemarin</option><option value="7days">7 hari terakhir</option><option value="30days">30 hari terakhir</option><option value="week">Minggu ini</option><option value="month" selected>Bulan ini</option><option value="custom">Pilih tanggal</option></select></div>
             <div><label>Outlet</label><select id="dashboardOutlet" onchange="loadDashboard()"><option value="">Semua outlet</option></select></div>
             <div><label>Tanggal mulai</label><input id="dashboardStart" type="date" onchange="dashboardCustomDateChanged()" disabled></div>
             <div><label>Tanggal akhir</label><input id="dashboardEnd" type="date" onchange="dashboardCustomDateChanged()" disabled></div>
@@ -179,6 +181,7 @@
         <div class="grid grid2" style="margin-top:14px">
           <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Produk Paling Laku</h3><span class="pill">Top 5</span></div><div class="report-table-wrap"><table class="dashboard-table top-products-table"><thead><tr><th style="width:42px">#</th><th>Produk</th><th>Kategori</th><th class="dashboard-number">Jumlah</th></tr></thead><tbody id="dashboardTopProducts"><tr><td colspan="4" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
           <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Uang Masuk per Pembayaran</h3><span class="pill">Channel</span></div><div id="dashboardPayments" class="grid" style="gap:8px"><div class="dashboard-empty">Memuat data...</div></div></div>
+          <div class="card chart-card" style="margin-top:0"><div class="dashboard-section-title"><h3>Offline vs Online</h3><span class="pill">Omzet</span></div><div class="dashboard-chart-wrap"><canvas id="dashboardChannelChart"></canvas></div></div>
         </div>
         <div class="card" style="margin-top:14px"><div class="dashboard-section-title"><h3>Ringkasan Outlet</h3><span class="pill">Sesuai Filter</span></div><div class="report-table-wrap"><table class="dashboard-table"><thead><tr><th>Outlet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">Omzet</th></tr></thead><tbody id="dashboardOutletSummary"><tr><td colspan="3" class="dashboard-empty">Memuat data...</td></tr></tbody></table></div></div>
 
@@ -332,7 +335,7 @@
         <div class="dashboard-head"><div><h2 style="font-size:22px">Analisis Produk</h2><p class="muted" style="margin-top:5px">Cari produk, pantau pertumbuhan, dan bandingkan hingga 3 produk sekaligus.</p></div><span class="pill">PRODUCT ANALYTICS</span></div>
         <div class="card" style="margin-top:14px;box-shadow:none;background:var(--surface2)">
           <div class="dashboard-filters">
-            <div><label>Periode</label><select id="productPeriod" onchange="handleProductPeriodChange()"><option value="today">Hari ini</option><option value="7days">7 hari terakhir</option><option value="month" selected>Bulan ini</option><option value="custom">Pilih tanggal</option></select></div>
+            <div><label>Periode</label><select id="productPeriod" onchange="handleProductPeriodChange()"><option value="today">Hari ini</option><option value="yesterday">Kemarin</option><option value="7days">7 hari terakhir</option><option value="30days">30 hari terakhir</option><option value="week">Minggu ini</option><option value="month" selected>Bulan ini</option><option value="custom">Pilih tanggal</option></select></div>
             <div><label>Outlet</label><select id="productOutlet" onchange="loadProductAnalytics()"><option value="">Semua outlet</option></select></div>
             <div><label>Tanggal mulai</label><input id="productStart" type="date" onchange="productCustomDateChanged()" disabled></div>
             <div><label>Tanggal akhir</label><input id="productEnd" type="date" onchange="productCustomDateChanged()" disabled></div>
@@ -1182,7 +1185,7 @@
     }
   }
 
-  let dashboardSalesChart = null, dashboardOutletChart = null;
+  let dashboardSalesChart = null, dashboardOutletChart = null, dashboardChannelChart = null;
   let categoryDonutChart = null, categoryTrendChart = null;
   let categoryProductDetails = [];
   function toggleCategoryProducts(index){
@@ -1215,7 +1218,10 @@
   function dashboardDateRange(){
     const period=document.getElementById('dashboardPeriod')?.value||'month';
     const now=new Date();const today=localDateInput(now);let start=today,end=today;
-    if(period==='7days'){const d=new Date(now);d.setDate(d.getDate()-6);start=localDateInput(d)}
+    if(period==='yesterday'){const d=new Date(now);d.setDate(d.getDate()-1);start=localDateInput(d);end=start}
+    else if(period==='7days'){const d=new Date(now);d.setDate(d.getDate()-6);start=localDateInput(d)}
+    else if(period==='30days'){const d=new Date(now);d.setDate(d.getDate()-29);start=localDateInput(d)}
+    else if(period==='week'){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));start=localDateInput(d)}
     else if(period==='month'){start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1))}
     else if(period==='custom'){start=document.getElementById('dashboardStart').value||today;end=document.getElementById('dashboardEnd').value||today}
     return {start,end};
@@ -1445,7 +1451,7 @@
   function dashboardChartDateLabel(value){
     if(!value)return 'Tanggal tidak tersedia';
     const d=new Date(value+'T00:00:00');
-    return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+    return d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'short',year:'numeric'});
   }
   function dashboardChartRangeLabel(range){
     return `${dashboardChartDateLabel(range.start)} – ${dashboardChartDateLabel(range.end)}`;
@@ -1453,7 +1459,7 @@
   function buildDashboardCharts(rows,previousRows,start,end,previousRange){
     if(typeof Chart==='undefined')return;
     const dayCount=Math.max(1,Math.round((new Date(end+'T00:00:00')-new Date(start+'T00:00:00'))/86400000)+1);
-    const labels=Array.from({length:dayCount},(_,i)=>{const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})});
+    const labels=Array.from({length:dayCount},(_,i)=>{const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('id-ID',{weekday:'short',day:'2-digit',month:'short'})});
     const totals=Array(dayCount).fill(0),previousTotals=Array(dayCount).fill(0);
     rows.forEach(r=>{const day=Math.round((new Date(reportDayKey(r.created_at)+'T00:00:00')-new Date(start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)totals[day]+=Number(r.total||0)});
     previousRows.forEach(r=>{const day=Math.round((new Date(reportDayKey(r.created_at)+'T00:00:00')-new Date(previousRange.start+'T00:00:00'))/86400000);if(day>=0&&day<dayCount)previousTotals[day]+=Number(r.total||0)});
@@ -1467,6 +1473,10 @@
     const outletData=[...outletTotals.values()].sort((a,b)=>b.current-a.current);
     if(dashboardOutletChart)dashboardOutletChart.destroy();
     dashboardOutletChart=new Chart(document.getElementById('dashboardOutletChart'),{type:'bar',data:{labels:outletData.map(x=>x.name),datasets:[{label:'Periode ini',data:outletData.map(x=>x.current),backgroundColor:'rgba(5,150,105,.85)',borderRadius:6},{label:'Periode sebelumnya',data:outletData.map(x=>x.previous),backgroundColor:'rgba(167,223,183,.95)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?`Outlet: ${items[0].label}`:'',label:item=>`${item.dataset.label} (${item.datasetIndex===0?currentRangeLabel:previousRangeLabel}): ${money(item.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+    const offline=rows.filter(r=>String(r.channel||'').toLowerCase()==='cash').reduce((sum,r)=>sum+Number(r.total||0),0);
+    const online=rows.filter(r=>String(r.channel||'').toLowerCase()!=='cash').reduce((sum,r)=>sum+Number(r.total||0),0);
+    if(dashboardChannelChart)dashboardChannelChart.destroy();
+    dashboardChannelChart=new Chart(document.getElementById('dashboardChannelChart'),{type:'doughnut',data:{labels:['Offline (Cash)','Online (QRIS/Grab/Shopee/Gofood)'],datasets:[{data:[offline,online],backgroundColor:['#059669','#3b82f6'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:item=>`${item.label}: ${money(item.raw)}`}}}}});
   }
 
   function categoryDateRange(){ return dashboardDateRange(); }
@@ -1801,10 +1811,12 @@
       tx.forEach(t=>{const id=String(t.outlet_id||'');actualBy[id]=(actualBy[id]||0)+Number(t.total||0)});
       const daysInMonth=new Date(year,mon,0).getDate(),elapsed=isCurrent?today.getDate():daysInMonth,totalTarget=outlets.reduce((a,o)=>a+Number(targets[o.id]||0),0),totalActual=Object.values(actualBy).reduce((a,v)=>a+v,0),forecast=isCurrent&&elapsed?totalActual/daysInMonth*daysInMonth/elapsed*daysInMonth:totalActual;
       document.getElementById('targetTotal').textContent=money(totalTarget);document.getElementById('targetActual').textContent=money(totalActual);document.getElementById('targetForecast').textContent=money(forecast);document.getElementById('targetForecastNote').textContent=isCurrent?'Proyeksi sederhana berdasarkan rata-rata omzet harian.':'Realisasi bulan terpilih.';
-      document.getElementById('targetOutletRows').innerHTML=outlets.length?outlets.map(o=>{const target=Number(targets[o.id]||0),actual=actualBy[o.id]||0,pct=target?actual/target*100:0,proj=isCurrent&&elapsed?actual/elapsed*daysInMonth:actual;return `<div class="target-row"><div><strong>${esc(o.name)}</strong><div class="insight-muted">${esc(o.code||'')}</div></div><div><label>Target omzet</label><input class="target-input" type="number" min="0" step="10000" data-target-outlet="${esc(o.id)}" value="${target||''}" placeholder="Masukkan target"></div><div class="target-progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${pct.toFixed(1)}%</strong><span>${money(actual)} / ${money(target)}</span></div><div class="target-progress"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div><div class="insight-muted">Proyeksi: ${money(proj)}</div></div><div><span class="pill">${target&&actual>=target?'Tercapai':'Berjalan'}</span></div></div>`}).join(''):'<div class="dashboard-empty">Belum ada outlet.</div>';
+      document.getElementById('targetOutletRows').innerHTML=outlets.length?outlets.map(o=>{const target=Number(targets[o.id]||0),actual=actualBy[o.id]||0,pct=target?actual/target*100:0,proj=isCurrent&&elapsed?actual/elapsed*daysInMonth:actual;return `<div class="target-row"><div><strong>${esc(o.name)}</strong><div class="insight-muted">${esc(o.code||'')}</div></div><div><label>Target omzet</label><input class="target-input" type="text" inputmode="numeric" data-target-outlet="${esc(o.id)}" value="${target?Number(target).toLocaleString('id-ID'):''}" oninput="formatTargetInput(this)" placeholder="Masukkan target"></div><div class="target-progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${pct.toFixed(1)}%</strong><span>${money(actual)} / ${money(target)}</span></div><div class="target-progress"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div><div class="insight-muted">Proyeksi: ${money(proj)}</div></div><div><span class="pill">${target&&actual>=target?'Tercapai':'Berjalan'}</span></div></div>`}).join(''):'<div class="dashboard-empty">Belum ada outlet.</div>';
       targetOutletChart=paintInsightChart(targetOutletChart,'targetOutletChart',{type:'bar',data:{labels:outlets.map(o=>o.name),datasets:[{label:'Realisasi',data:outlets.map(o=>actualBy[o.id]||0),backgroundColor:'#dc2626',borderRadius:6},{label:'Target',data:outlets.map(o=>Number(targets[o.id]||0)),backgroundColor:'#d6b894',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
     }catch(e){notify('Gagal memuat target penjualan: '+(e.message||e),'err');}
   }
+
+  function formatTargetInput(el){const digits=String(el.value||'').replace(/[^0-9]/g,'');el.value=digits?Number(digits).toLocaleString('id-ID'):'';}
 
   async function saveSalesTargets(){
     const month=document.getElementById('targetMonth').value||localMonthValue();
@@ -1812,7 +1824,7 @@
     const rows=[...document.querySelectorAll('[data-target-outlet]')].map(el=>({
       outlet_id:el.dataset.targetOutlet,
       target_month:targetMonth,
-      target_amount:Math.max(0,Number(el.value||0)),
+      target_amount:Math.max(0,Number(String(el.value||'').replace(/\./g,'').replace(/[^0-9]/g,'')||0)),
       updated_at:new Date().toISOString()
     }));
     if(!rows.length){notify('Tidak ada outlet untuk disimpan.','err');return;}
