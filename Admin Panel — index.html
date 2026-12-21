@@ -149,6 +149,7 @@
     @media(max-width:620px){.nav-shell{align-items:flex-start;padding:7px;gap:7px}.tabs-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tabs-main .tab{width:100%;min-width:0;min-height:42px;padding:8px 7px;font-size:10px;white-space:normal}.nav-settings{padding-left:7px}.settings-trigger{width:38px;height:38px;min-height:38px}.dashboard-payment-chart-grid{grid-template-columns:minmax(0,1fr)}.dashboard-payment-chart-grid>.card:first-child{grid-column:auto}.dashboard-payment-list{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-payment-chart-grid .dashboard-chart-wrap{height:235px}}
     @media(min-width:1500px){.wrap{max-width:1800px;padding:28px 34px}.dashboard-payment-chart-grid .dashboard-chart-wrap{height:310px}}
 
+    @media(max-width:820px){#tab-annual .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){#tab-annual .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#tab-annual .insight-value{font-size:19px}}
     .sales-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.sales-calendar-day{border:1px solid var(--border);border-radius:8px;padding:6px 3px;text-align:center;min-height:48px;font-size:10px;background:var(--surface2)}.sales-calendar-day strong{display:block;font-size:12px;margin-bottom:3px}.sales-calendar-day small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sales-calendar-day.off{background:var(--surface2);border-style:dashed;color:var(--muted)}.sales-calendar-day.future{opacity:.4}.modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}.conclusion-modal{width:min(760px,100%);max-height:86vh;overflow:auto;margin:0;padding:20px}.conclusion-content{display:grid;gap:14px;margin-top:12px}.conclusion-block{padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--surface2)}.conclusion-block h3{font-size:14px;margin:0 0 8px}.conclusion-block p{font-size:13px;line-height:1.55;margin:4px 0}.conclusion-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.conclusion-stat{padding:10px;border-radius:10px;background:var(--surface)}.conclusion-stat strong{display:block;font-size:16px;margin-top:4px}.conclusion-muted{font-size:11px;color:var(--muted)}@media(max-width:620px){.conclusion-modal{padding:14px}.conclusion-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-calendar-day{padding:5px 1px}}
   </style>
 </head>
@@ -177,6 +178,7 @@
           <button id="tabBtnDashboard" class="tab active" type="button" onclick="showTab('dashboard')">Dashboard</button>
           <button id="tabBtnOutlets" class="tab" type="button" onclick="showTab('outlets')">Outlet</button>
           <button id="tabBtnReports" class="tab" type="button" onclick="showTab('reports')">Laporan</button>
+          <button id="tabBtnAnnual" class="tab" type="button" onclick="showTab('annual')">Rekap Tahunan</button>
           <button id="tabBtnProductSearch" class="tab" type="button" onclick="showTab('productsearch')">Pencarian Produk</button>
           <button id="tabBtnApc" class="tab" type="button" onclick="showTab('apc')">Analisis APC</button>
           <button id="tabBtnTargets" class="tab" type="button" onclick="showTab('targets')">Target Penjualan</button>
@@ -481,6 +483,25 @@
 
         <div id="reportOutletSummary" class="list"></div>
         <div id="reportTransactions"></div>
+      </section>
+
+      <section id="tab-annual" class="card hidden" style="margin-top:16px">
+        <div class="dashboard-head"><div><h2>Rekap Tahunan</h2><p class="muted">Pantau perkembangan omzet, transaksi, target, outlet, dan produk dalam satu tahun.</p></div><span class="pill">ANNUAL BUSINESS REVIEW</span></div>
+        <div class="insight-toolbar"><div><label>Tahun</label><select id="annualYear" onchange="loadAnnualSummary()"></select></div><div><label>Outlet</label><select id="annualOutlet" onchange="loadAnnualSummary()"><option value="">Semua outlet</option></select></div><button class="secondary" type="button" onclick="loadAnnualSummary()">Muat Ulang</button></div>
+        <div class="insight-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+          <div class="insight-card"><div class="dashboard-kpi-label">Total Omzet</div><div class="insight-value" id="annualRevenue">Rp 0</div><div class="insight-muted" id="annualRevenueGrowth">Perbandingan tahun sebelumnya</div></div>
+          <div class="insight-card"><div class="dashboard-kpi-label">Total Transaksi</div><div class="insight-value" id="annualTransactions">0</div><div class="insight-muted" id="annualTransactionGrowth">-</div></div>
+          <div class="insight-card"><div class="dashboard-kpi-label">Rata-rata APC</div><div class="insight-value" id="annualApc">Rp 0</div><div class="insight-muted">Omzet dibagi jumlah transaksi</div></div>
+          <div class="insight-card"><div class="dashboard-kpi-label">Target Tahunan</div><div class="insight-value" id="annualTarget">Rp 0</div><div class="insight-muted" id="annualTargetProgress">Target bulanan dijumlahkan</div></div>
+        </div>
+        <div class="insight-chart-grid">
+          <div class="insight-chart full"><div class="dashboard-section-title"><div><h3>Grafik Omzet Bulanan</h3><p class="muted">Januari–Desember · batang target dibanding realisasi.</p></div></div><div class="dashboard-chart-wrap"><canvas id="annualMonthlyChart"></canvas></div></div>
+          <div class="insight-chart"><div class="dashboard-section-title"><h3>Performa Outlet</h3></div><div class="dashboard-chart-wrap"><canvas id="annualOutletChart"></canvas></div></div>
+          <div class="insight-chart"><div class="dashboard-section-title"><h3>Produk Terlaris</h3></div><div class="report-table-wrap"><table class="insight-table"><thead><tr><th>Produk</th><th>Jumlah Terjual</th></tr></thead><tbody id="annualTopProducts"><tr><td colspan="2">Memuat data...</td></tr></tbody></table></div></div>
+        </div>
+        <div class="card" style="box-shadow:none;margin-top:14px"><div class="dashboard-section-title"><div><h3>Rincian per Bulan</h3><p class="muted">Bulan mendatang ditandai belum berjalan; data tidak dianggap nol.</p></div></div><div class="report-table-wrap"><table class="insight-table" style="min-width:620px"><thead><tr><th>Bulan</th><th class="dashboard-number">Omzet</th><th class="dashboard-number">Transaksi</th><th class="dashboard-number">APC</th><th class="dashboard-number">Target</th><th class="dashboard-number">Pencapaian</th></tr></thead><tbody id="annualMonthlyRows"><tr><td colspan="6">Memuat data...</td></tr></tbody></table></div></div>
+        <div class="conclusion-block" style="margin-top:14px"><h3>Kesimpulan Tahunan</h3><div id="annualConclusion" class="muted">Memuat kesimpulan...</div></div>
+        <p class="hint" style="margin-top:10px">Sumber: transaksi dan target bulanan yang sudah tersimpan. Rekap hanya membaca data; tidak membuat atau mengubah tabel Supabase.</p>
       </section>
 
       <section id="tab-settings" class="card hidden">
@@ -822,7 +843,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettingsDrawer()});
 
   function showTab(tab){
-    ['dashboard','outlets','cashiers','categories','menu','productsearch','unsold','apc','targets','reports','settings'].forEach(x=>{
+    ['dashboard','outlets','cashiers','categories','menu','productsearch','unsold','apc','targets','reports','annual','settings'].forEach(x=>{
       const p=document.getElementById('tab-'+x); const b=document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1));
       if(p)p.classList.toggle('hidden',x!==tab); if(b)b.classList.toggle('active',x===tab);
     });
@@ -835,6 +856,7 @@
     if(tab==='apc'){populateInsightOutlets('apcOutlet');loadApcAnalysis();}
     if(tab==='targets'){initTargetMonth();loadSalesTargets();}
     if(tab==='reports'){populateReportOutlet();loadReports();}
+    if(tab==='annual'){populateAnnualFilters();loadAnnualSummary();}
     const settingsTrigger=document.getElementById('tabBtnSettings');if(settingsTrigger)settingsTrigger.classList.toggle('active',['cashiers','categories','menu','settings'].includes(tab));const globalSettingsButton=document.getElementById('tabBtnGlobalSettings');if(globalSettingsButton)globalSettingsButton.classList.toggle('active',tab==='settings');
     closeSettingsDrawer();
     if(tab==='settings')loadGlobalSettings();
@@ -1973,6 +1995,61 @@
       document.getElementById('targetOutletRows').innerHTML=outlets.length?outlets.map(o=>{const target=Number(targets[o.id]||0),actual=actualBy[o.id]||0,activeDays=operatingDaysBy[o.id]?.size||0,avg=activeDays?actual/activeDays:0,pct=target?actual/target*100:0,proj=forecastByOutlet[o.id]||0;return `<div class="target-row"><div><strong>${esc(o.name)}</strong><div class="insight-muted">${esc(o.code||'')}</div></div><div><label>Target omzet</label><input class="target-input" type="text" inputmode="numeric" data-target-outlet="${esc(o.id)}" value="${target?Number(target).toLocaleString('id-ID'):''}" oninput="formatTargetInput(this)" placeholder="Masukkan target"></div><div class="target-progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${pct.toFixed(1)}%</strong><span>${money(actual)} / ${money(target)}</span></div><div class="target-progress"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div><div class="insight-muted">Rata-rata hari aktif (${activeDays} hari): ${money(avg)}</div><div class="insight-muted">Proyeksi: ${money(proj)}</div></div><div><span class="pill">${target&&actual>=target?'Tercapai':'Berjalan'}</span></div></div>`}).join(''):'<div class="dashboard-empty">Belum ada outlet.</div>';
       targetOutletChart=paintInsightChart(targetOutletChart,'targetOutletChart',{type:'bar',data:{labels:outlets.map(o=>o.name),datasets:[{label:'Realisasi',data:outlets.map(o=>actualBy[o.id]||0),backgroundColor:'#dc2626',borderRadius:6},{label:'Target',data:outlets.map(o=>Number(targets[o.id]||0)),backgroundColor:'#d6b894',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
     }catch(e){notify('Gagal memuat target penjualan: '+(e.message||e),'err');}
+  }
+
+  let annualMonthlyChart=null,annualOutletChart=null,annualLoadToken=0;
+  const ANNUAL_MONTH_NAMES=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  function populateAnnualFilters(){
+    const yearEl=document.getElementById('annualYear'),outletEl=document.getElementById('annualOutlet');if(!yearEl||!outletEl)return;
+    const today=getOperationalToday(),currentYear=today.getFullYear(),selected=yearEl.value||String(currentYear);
+    yearEl.innerHTML=Array.from({length:Math.max(7,currentYear-2019+1)},(_,i)=>currentYear-i).map(y=>`<option value="${y}">${y}</option>`).join('');
+    yearEl.value=[...yearEl.options].some(o=>o.value===selected)?selected:String(currentYear);
+    const currentOutlet=outletEl.value;outletEl.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.code||'')})</option>`).join('');
+    if(outlets.some(o=>String(o.id)===String(currentOutlet)))outletEl.value=currentOutlet;
+  }
+  function annualGroupRows(rows){
+    const months=Array.from({length:12},()=>({revenue:0,transactions:0,qty:0}));const outletMap=new Map(),productMap=new Map();
+    (rows||[]).forEach(r=>{
+      const d=(r.operational_date||getOperationalDate(r.created_at)||'').split('-');if(d.length!==3)return;const mi=Number(d[1])-1;if(mi<0||mi>11)return;
+      const total=Number(r.total||0);months[mi].revenue+=total;months[mi].transactions++;
+      const outletId=String(r.outlet_id||'unknown'),outletName=r.outlets?.name||'Tanpa outlet';if(!outletMap.has(outletId))outletMap.set(outletId,{name:outletName,revenue:0,transactions:0});const o=outletMap.get(outletId);o.revenue+=total;o.transactions++;
+      (r.items||[]).forEach(it=>{const name=String(it.name||'Produk');const key=name;const x=productMap.get(key)||{name,qty:0};x.qty+=Number(it.qty||0);productMap.set(key,x);months[mi].qty+=Number(it.qty||0)});
+    });
+    return {months,outlets:[...outletMap.values()].sort((a,b)=>b.revenue-a.revenue),products:[...productMap.values()].sort((a,b)=>b.qty-a.qty)};
+  }
+  async function loadAnnualSummary(){
+    const year=Number(document.getElementById('annualYear')?.value||getOperationalToday().getFullYear()),outletId=document.getElementById('annualOutlet')?.value||'',token=++annualLoadToken;
+    const today=getOperationalToday(),currentYear=today.getFullYear(),start=`${year}-01-01`,end=year===currentYear?localDateInput(today):`${year}-12-31`,previousStart=`${year-1}-01-01`,previousEnd=year===currentYear?`${year-1}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`:`${year-1}-12-31`;
+    const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+    ['annualRevenue','annualTransactions','annualApc','annualTarget'].forEach(id=>setText(id,'Memuat...'));
+    try{
+      const [rows,previousRows,targetResult]=await Promise.all([
+        fetchDashboardRows(start,end,outletId),fetchDashboardRows(previousStart,previousEnd,outletId),
+        sb.from('sales_targets').select('outlet_id,target_month,target_amount').gte('target_month',`${year}-01-01`).lt('target_month',`${year+1}-01-01`)
+      ]);
+      if(token!==annualLoadToken)return;if(targetResult.error)throw targetResult.error;
+      const grouped=annualGroupRows(rows),previousRevenue=previousRows.reduce((a,r)=>a+Number(r.total||0),0),previousTx=previousRows.length;
+      const revenue=rows.reduce((a,r)=>a+Number(r.total||0),0),tx=rows.length,apc=tx?revenue/tx:0;
+      const targets=(targetResult.data||[]).filter(t=>!outletId||String(t.outlet_id)===String(outletId));const targetByMonth=Array(12).fill(0);targets.forEach(t=>{const m=Number(String(t.target_month).slice(5,7))-1;if(m>=0&&m<12)targetByMonth[m]+=Number(t.target_amount||0)});
+      const targetTotal=targetByMonth.reduce((a,v)=>a+v,0),elapsedTarget=targetByMonth.slice(0,year===currentYear?today.getMonth()+1:12).reduce((a,v)=>a+v,0),progress=elapsedTarget?revenue/elapsedTarget*100:0;
+      setText('annualRevenue',money(revenue));setText('annualTransactions',tx.toLocaleString('id-ID'));setText('annualApc',money(apc));setText('annualTarget',money(targetTotal));
+      const growth=previousRevenue?(revenue-previousRevenue)/previousRevenue*100:null,txGrowth=previousTx?(tx-previousTx)/previousTx*100:null;
+      setText('annualRevenueGrowth',growth===null?'Pembanding tahun sebelumnya tidak tersedia':`${growth>=0?'+':''}${growth.toFixed(1)}% vs ${year-1} (${money(previousRevenue)})`);
+      setText('annualTransactionGrowth',txGrowth===null?'Pembanding transaksi tidak tersedia':`${txGrowth>=0?'+':''}${txGrowth.toFixed(1)}% vs ${year-1}`);
+      setText('annualTargetProgress',targetTotal?`${progress.toFixed(1)}% dari target periode berjalan`:'Target tahunan belum diatur');
+      const labels=ANNUAL_MONTH_NAMES,monthValues=grouped.months.map(m=>m.revenue),lastMonth=year===currentYear?today.getMonth():11;
+      annualMonthlyChart=paintInsightChart(annualMonthlyChart,'annualMonthlyChart',{type:'bar',data:{labels,datasets:[{label:'Realisasi',data:monthValues.map((v,i)=>i<=lastMonth?v:null),backgroundColor:'rgba(5,150,105,.82)',borderRadius:6},{label:'Target',data:targetByMonth.map((v,i)=>i<=lastMonth&&v?v:null),backgroundColor:'rgba(59,130,246,.55)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${money(c.raw)}`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+      annualOutletChart=paintInsightChart(annualOutletChart,'annualOutletChart',{type:'bar',data:{labels:grouped.outlets.map(o=>o.name),datasets:[{label:'Omzet',data:grouped.outlets.map(o=>o.revenue),backgroundColor:'rgba(220,38,38,.72)',borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},scales:{x:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+      const monthRows=grouped.months.map((m,i)=>{const future=i>lastMonth;const target=targetByMonth[i],pct=target?m.revenue/target*100:null;return `<tr><td>${ANNUAL_MONTH_NAMES[i]} ${year}${future?' · Belum berjalan':''}</td><td class="dashboard-number">${future?'—':money(m.revenue)}</td><td class="dashboard-number">${future?'—':m.transactions.toLocaleString('id-ID')}</td><td class="dashboard-number">${future?'—':money(m.transactions?m.revenue/m.transactions:0)}</td><td class="dashboard-number">${target?money(target):'—'}</td><td class="dashboard-number">${future||pct===null?'—':pct.toFixed(1)+'%'}</td></tr>`}).join('');
+      document.getElementById('annualMonthlyRows').innerHTML=monthRows;
+      document.getElementById('annualTopProducts').innerHTML=grouped.products.length?grouped.products.slice(0,8).map(p=>`<tr><td>${esc(p.name)}</td><td class="dashboard-number">${p.qty.toLocaleString('id-ID')} pcs</td></tr>`).join(''):'<tr><td colspan="2">Belum ada rincian produk pada periode ini.</td></tr>';
+      let conclusion=`Pada ${year}, tercatat ${tx.toLocaleString('id-ID')} transaksi dengan omzet ${money(revenue)} dan APC ${money(apc)}.`;
+      if(growth!==null)conclusion+=` Omzet ${growth>=0?'naik':'turun'} ${Math.abs(growth).toFixed(1)}% dibanding periode pembanding ${year-1}.`;
+      if(elapsedTarget)conclusion+=` Pencapaian target sampai periode berjalan sebesar ${progress.toFixed(1)}%.`;
+      else conclusion+=' Target bulanan untuk periode berjalan belum tersedia, sehingga pencapaian target belum dapat dinilai.';
+      if(grouped.outlets.length)conclusion+=` Outlet dengan omzet tertinggi: ${grouped.outlets[0].name} (${money(grouped.outlets[0].revenue)}).`;
+      setText('annualConclusion',conclusion);
+    }catch(error){if(token!==annualLoadToken)return;['annualRevenue','annualTransactions','annualApc','annualTarget'].forEach(id=>setText(id,'—'));setText('annualRevenueGrowth','Data gagal dimuat');setText('annualTransactionGrowth','');setText('annualTargetProgress','');document.getElementById('annualMonthlyRows').innerHTML='<tr><td colspan="6">Gagal memuat rekap tahunan. Coba muat ulang.</td></tr>';document.getElementById('annualTopProducts').innerHTML='<tr><td colspan="2">Data tidak tersedia.</td></tr>';setText('annualConclusion','Rekap tidak dapat disimpulkan karena data gagal dimuat. '+(error.message||''));notify('Gagal memuat Rekap Tahunan: '+(error.message||error),'err');}
   }
 
   function formatTargetInput(el){const digits=String(el.value||'').replace(/[^0-9]/g,'');el.value=digits?Number(digits).toLocaleString('id-ID'):'';}
