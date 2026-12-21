@@ -472,10 +472,38 @@
       #tab-dashboard>.grid.grid2:has(.sales-calendar-grid)>.card{grid-column:1/-1!important}
       #tab-dashboard>.grid.grid2:has(.sales-calendar-grid){grid-template-columns:minmax(0,1fr)!important}
       #tab-dashboard>.grid.grid2:has(button[onclick="openDashboardConclusion()"]){grid-template-columns:minmax(0,1fr)!important}
-      /* Date fields stay inside their own mobile grid cells. */
-      #tab-dashboard #dashboardStart,#tab-dashboard #dashboardEnd{
-        display:block;width:100%;min-width:0;max-width:100%;font-size:12px;padding:9px 7px
+      /* Date fields match the compact width of the period/outlet controls. */
+      #tab-dashboard .dashboard-filters>div:has(#dashboardStart),
+      #tab-dashboard .dashboard-filters>div:has(#dashboardEnd),
+      #tab-productsearch .dashboard-filters>div:has(#productStart),
+      #tab-productsearch .dashboard-filters>div:has(#productEnd){grid-column:auto!important;min-width:0}
+      #tab-dashboard #dashboardStart,#tab-dashboard #dashboardEnd,
+      #tab-productsearch #productStart,#tab-productsearch #productEnd,
+      #tab-reports #reportStart,#tab-reports #reportEnd{
+        display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+        font-size:10px;padding:8px 3px
       }
+      #tab-reports .grid:has(#reportStart){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px}
+      /* Compact one-action buttons replace the explanatory dashboard cards on mobile. */
+      #tab-dashboard .mobile-conclusion-card{display:flex!important;padding:0!important;min-height:0!important}
+      #tab-dashboard .mobile-conclusion-card>div{display:none!important}
+      #tab-dashboard .mobile-conclusion-card>button{
+        display:flex!important;align-items:center;justify-content:center;gap:10px;
+        width:100%;min-height:58px;padding:12px 14px!important;border:0!important;
+        border-radius:14px!important;background:#059669!important;color:#fff!important;
+        font-size:14px!important;font-weight:850!important;box-shadow:none!important
+      }
+      #tab-dashboard .mobile-conclusion-icon{font-size:19px;line-height:1}
+      #tab-dashboard .desktop-conclusion-label{display:none}
+      #tab-dashboard .mobile-detail-action-launcher{
+        display:flex!important;align-items:center;justify-content:center;gap:10px;
+        width:100%;min-height:58px;padding:12px 14px!important;border:0!important;
+        border-radius:14px!important;background:#059669!important;color:#fff!important;
+        font-size:14px!important;font-weight:850!important;text-align:center!important
+      }
+      #tab-dashboard .mobile-detail-action-icon{font-size:19px;line-height:1}
+      /* The first category KPI fills the row beneath its section heading. */
+      #tab-dashboard #categoryAnalysisKpis>.category-analysis-card:first-child{grid-column:1/-1!important}
       /* Conclusion launcher gets more vertical room and a centered, balanced composition. */
       #tab-dashboard>.grid.grid2:has(button[onclick="openDashboardConclusion()"])>.card{
         min-height:132px!important;display:flex;align-items:stretch!important;justify-content:center!important
@@ -661,7 +689,7 @@
           <div class="dashboard-kpi"><div class="dashboard-kpi-label">Outlet Aktif</div><div class="dashboard-kpi-value" id="dashboardOutlets">0</div><div class="comparison-note" id="dashboardOutletsCompare">Outlet aktif pada sistem</div></div>
         </div>
         <div class="grid grid2" style="margin-top:14px">
-          <div class="card" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:14px"><div><h3 style="margin:0 0 5px">Kesimpulan Otomatis</h3><p class="muted" style="margin:0;font-size:12px">Analisis mengikuti periode dan outlet yang dipilih.</p></div><button type="button" class="primary" onclick="openDashboardConclusion()">Lihat Kesimpulan</button></div>
+          <div class="card mobile-conclusion-card" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:14px"><div><h3 style="margin:0 0 5px">Kesimpulan Otomatis</h3><p class="muted" style="margin:0;font-size:12px">Analisis mengikuti periode dan outlet yang dipilih.</p></div><button type="button" class="primary" onclick="openDashboardConclusion()"><span class="mobile-conclusion-icon" aria-hidden="true">✦</span><span class="mobile-conclusion-label">Kesimpulan</span><span class="desktop-conclusion-label">Lihat Kesimpulan</span></button></div>
           <div class="card" style="margin-top:0"><div class="dashboard-section-title"><h3>Kalender Penjualan</h3><span class="pill" id="dashboardCalendarLabel">Periode terpilih</span></div><div id="dashboardSalesCalendar" class="sales-calendar-grid"></div><div class="muted" style="font-size:11px;margin-top:8px">Warna menunjukkan omzet; OFF tidak dihitung sebagai hari operasional.</div></div>
         </div>
         <div class="grid grid2" style="margin-top:14px">
@@ -1820,6 +1848,7 @@
   }
   let dashboardRows = [], dashboardPreviousRows = [];
   let selectedProductIds = [], productGrowthChart = null, selectedProductCandidateId = null;
+  let productAnalyticsLastKey='',productAnalyticsLastLoadedAt=0,productAnalyticsLoadingKey='',productAnalyticsToken=0;
   function populateDashboardOutlet(){
     const el=document.getElementById('dashboardOutlet');if(!el)return;
     const current=el.value;
@@ -1855,7 +1884,13 @@
   async function fetchDashboardRows(start,end,outletId){
     const data=await fetchAllRows(()=>{let query=sb.from('transactions').select('id,outlet_id,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));if(end)query=query.lt('created_at',operationalRangeUpperBound(end));return query;});
     const rows=operationalRowsInRange(data,start,end),ids=rows.map(r=>r.id).filter(Boolean);let items=[];
-    if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error)throw result.error;items=result.data||[]}
+    if(ids.length){
+      const batches=[];for(let i=0;i<ids.length;i+=200)batches.push(ids.slice(i,i+200));
+      for(let i=0;i<batches.length;i+=4){
+        const results=await Promise.all(batches.slice(i,i+4).map(batch=>sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',batch)));
+        results.forEach(result=>{if(result.error)throw result.error;items.push(...(result.data||[]))});
+      }
+    }
     const byTrx={};items.forEach(item=>{const id=item.transaction_id??item.transactionId??item.trx_id;if(id===undefined||id===null)return;(byTrx[id] ||= []).push(normalizeReportItem(item))});
     return rows.map(r=>({...r,items:byTrx[r.id]||[]}));
   }
@@ -2009,6 +2044,10 @@
     const start=document.getElementById('productStart').value,end=document.getElementById('productEnd').value,outlet=document.getElementById('productOutlet').value;
     if(start&&end&&start>end)return notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');
     const productPeriod=document.getElementById('productPeriod').value;
+    const requestKey=JSON.stringify([ids.slice().sort(),start,end,outlet,productPeriod]);
+    if(productAnalyticsLastKey===requestKey&&Date.now()-productAnalyticsLastLoadedAt<45000)return;
+    if(productAnalyticsLoadingKey===requestKey)return;
+    const requestToken=++productAnalyticsToken;productAnalyticsLoadingKey=requestKey;
     let previous;
     if(productPeriod==='month'){
       const a=new Date(start+'T00:00:00'),b=new Date(end+'T00:00:00');
@@ -2020,6 +2059,7 @@
     }
     try{
       const [currentRows,previousRows]=await Promise.all([fetchDashboardRows(start,end,outlet),fetchDashboardRows(previous.start,previous.end,outlet)]);
+      if(requestToken!==productAnalyticsToken)return;
       const productStats=ids.map(id=>{
         const current=productRowsFor(currentRows,id),prior=productRowsFor(previousRows,id);
         const items=current.flatMap(r=>r.items),oldItems=prior.flatMap(r=>r.items);
@@ -2032,7 +2072,9 @@
       document.getElementById('productPeriodComparison').innerHTML=productStats.map(x=>{const delta=x.previousQty?((x.qty-x.previousQty)/x.previousQty*100):(x.qty?100:0),cls=delta>0?'comparison-positive':delta<0?'comparison-negative':'';return `<tr><td style="font-weight:800">${esc(x.name)}<small style="display:block;color:var(--muted);font-weight:600">${esc(x.category)}</small></td><td class="dashboard-number">${x.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number">${x.previousQty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number ${cls}">${delta>0?'+':''}${delta.toFixed(1)}%</td></tr>`}).join('');
       document.getElementById('productCompareTable').innerHTML=productStats.map(x=>`<tr><td style="font-weight:800">${esc(x.name)}<small style="display:block;color:var(--muted);font-weight:600">${esc(x.category)}</small></td><td class="dashboard-number">${x.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number">${money(x.revenue)}</td><td class="dashboard-number">${x.transactions.toLocaleString('id-ID')}</td></tr>`).join('');
       buildProductGrowthChart(productStats,start,end);
-    }catch(error){notify('Gagal memuat analisis produk: '+(error.message||error),'err')}
+      productAnalyticsLastKey=requestKey;productAnalyticsLastLoadedAt=Date.now();
+    }catch(error){if(requestToken===productAnalyticsToken)notify('Gagal memuat analisis produk: '+(error.message||error),'err')}
+    finally{if(requestToken===productAnalyticsToken)productAnalyticsLoadingKey=''}
   }
   function buildProductGrowthChart(stats,start,end){
     const canvas=document.getElementById('productGrowthChart');if(!canvas||typeof Chart==='undefined')return;if(productGrowthChart)productGrowthChart.destroy();
@@ -2776,8 +2818,13 @@
         while(card.firstChild)original.appendChild(card.firstChild);
         const launcher=document.createElement('button');
         launcher.type='button';launcher.className='mobile-detail-launcher';
-        launcher.innerHTML='<span class="mobile-detail-icon" aria-hidden="true">'+detailIcon(title)+'</span><span class="mobile-detail-copy"><strong></strong><small>Ketuk untuk melihat data lengkap</small></span><span class="mobile-detail-arrow" aria-hidden="true">›</span>';
-        launcher.querySelector('strong').textContent=title;
+        if(/kalender penjualan/i.test(title)){
+          launcher.classList.add('mobile-detail-action-launcher');
+          launcher.innerHTML='<span class="mobile-detail-action-icon" aria-hidden="true">▦</span><span>Kalender</span>';
+        }else{
+          launcher.innerHTML='<span class="mobile-detail-icon" aria-hidden="true">'+detailIcon(title)+'</span><span class="mobile-detail-copy"><strong></strong><small>Ketuk untuk melihat data lengkap</small></span><span class="mobile-detail-arrow" aria-hidden="true">›</span>';
+          launcher.querySelector('strong').textContent=title;
+        }
         card.appendChild(launcher);card.appendChild(original);
         card.classList.add('mobile-detail-source');
         card.dataset.mobileDetailReady='1';
