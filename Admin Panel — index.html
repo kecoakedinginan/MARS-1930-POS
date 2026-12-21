@@ -389,6 +389,9 @@
       }
     }
     
+    /* Desktop keeps the original card content and never shows mobile launchers. */
+    .mobile-detail-launcher{display:none!important}
+    .mobile-detail-original{display:contents}
     /* Mobile detail launcher + bottom sheet. All rules are mobile-only. */
     @media (max-width:620px){
       .mobile-detail-source{padding:0!important;overflow:hidden}
