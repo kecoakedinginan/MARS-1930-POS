@@ -1148,6 +1148,8 @@
   const SUPABASE_KEY = 'sb_publishable_7J3iIcJCGw8fhhuRI7RAVA_CaeODf5j';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let outlets = [], categories = [], menuItems = [], reportRows = [], cashiers = [];
+  const reportDataCache=new Map(),annualRowsCache=new Map();
+  let reportLoadToken=0, reportsLoaded=false, annualLoaded=false;;
   let currentSession = null;
   let totalBarChart = null, outletLineChart = null;
   let targetRealtimeChannel = null;
@@ -1440,9 +1442,9 @@
     if(tab==='unsold'){populateInsightOutlets('unsoldOutlet');loadUnsoldAnalysis();}
     if(tab==='apc'){populateInsightOutlets('apcOutlet');loadApcAnalysis();}
     if(tab==='targets'){initTargetMonth();loadSalesTargets();}
-    if(tab==='reports'){populateReportOutlet();loadReports();}
-    if(tab==='annual'){populateAnnualFilters();loadAnnualSummary();}
-    if(tab==='presentation'){populatePresentationFilters();loadPresentationReport();}
+    if(tab==='reports'){populateReportOutlet();if(!reportsLoaded){reportsLoaded=true;loadReports();}}
+    if(tab==='annual'){populateAnnualFilters();if(!annualLoaded){annualLoaded=true;loadAnnualSummary();}}
+    if(tab==='presentation'){populatePresentationFilters();}
     const settingsTrigger=document.getElementById('tabBtnSettings');if(settingsTrigger)settingsTrigger.classList.toggle('active',['cashiers','categories','menu','settings'].includes(tab));const globalSettingsButton=document.getElementById('tabBtnGlobalSettings');if(globalSettingsButton)globalSettingsButton.classList.toggle('active',tab==='settings');
     closeSettingsDrawer();
     requestAnimationFrame(updateNavIndicator);
@@ -1457,6 +1459,8 @@
     document.getElementById('productStart').value=initialRange.start;document.getElementById('productEnd').value=initialRange.end;
     document.getElementById('dashboardStart').value=initialRange.start;
     document.getElementById('dashboardEnd').value=initialRange.end;
+    const reportNow=getOperationalToday(),reportMonthStart=localDateInput(new Date(reportNow.getFullYear(),reportNow.getMonth(),1)),reportMonthEnd=localDateInput(reportNow);
+    document.getElementById('reportStart').value=reportMonthStart;document.getElementById('reportEnd').value=reportMonthEnd;
     showTab('dashboard');
     subscribeSalesTargetsRealtime();
   }
@@ -2289,8 +2293,8 @@
   }
   function resetReports(){
     document.getElementById('reportOutlet').value='';
-    document.getElementById('reportStart').value='';
-    document.getElementById('reportEnd').value='';
+    const now=getOperationalToday();document.getElementById('reportStart').value=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));
+    document.getElementById('reportEnd').value=localDateInput(now);
     document.querySelectorAll('.report-payment-filter').forEach(el=>el.checked=true);
     loadReports();
   }
@@ -2317,36 +2321,33 @@
     };
   }
   function reportDayKey(value){return getOperationalDate(value)}
+  async function fetchReportData(outletId,start,end){
+    const key=[outletId,start,end].join('|'),cached=reportDataCache.get(key),now=Date.now();
+    if(cached&&now-cached.time<60000)return cached.rows;
+    if(cached?.promise)return cached.promise;
+    const promise=(async()=>{
+      const raw=await fetchAllRows(()=>{let query=sb.from('transactions').select('id,outlet_id,cashier_name,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));if(end)query=query.lt('created_at',operationalRangeUpperBound(end));return query;});
+      const rows=operationalRowsInRange(raw,start,end),ids=rows.map(r=>r.id).filter(Boolean),itemRows=[];
+      for(let i=0;i<ids.length;i+=800){
+        const batch=ids.slice(i,i+800);
+        const {data,error}=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',batch);
+        if(error)throw error;itemRows.push(...(data||[]));
+      }
+      const byTrx=new Map();itemRows.forEach(item=>{const id=String(item.transaction_id??item.transactionId??item.trx_id??'');if(!id)return;if(!byTrx.has(id))byTrx.set(id,[]);byTrx.get(id).push(normalizeReportItem(item));});
+      const result=rows.map(row=>({...row,items:byTrx.get(String(row.id))||[]}));
+      reportDataCache.set(key,{time:Date.now(),rows:result});return result;
+    })();
+    reportDataCache.set(key,{time:now,promise});
+    try{return await promise}catch(error){reportDataCache.delete(key);throw error}
+  }
   async function loadReports(){
-    const outletId=document.getElementById('reportOutlet')?.value||'';
+    const token=++reportLoadToken,outletId=document.getElementById('reportOutlet')?.value||'';
     const start=document.getElementById('reportStart')?.value||'';
     const end=document.getElementById('reportEnd')?.value||'';
     const filters=selectedPaymentFilters();
-    let data;try{data=await fetchAllRows(()=>{let query=sb.from('transactions').select('id,outlet_id,cashier_name,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));if(end)query=query.lt('created_at',operationalRangeUpperBound(end));return query;});}catch(error){notify(error.message,'err');return}
-    const rows=operationalRowsInRange(data,start,end).filter(r=>paymentFilterMatch(String(r.channel||''),filters));
-    const transactionIds=rows.map(r=>r.id).filter(Boolean);
-    let itemRows=[];
-    if(transactionIds.length){
-      try{
-        const batches=[];
-        for(let i=0;i<transactionIds.length;i+=200)batches.push(transactionIds.slice(i,i+200));
-        for(let i=0;i<batches.length;i+=4){
-          const results=await Promise.all(batches.slice(i,i+4).map(batch=>sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',batch)));
-          results.forEach(result=>{if(result.error)throw result.error;itemRows.push(...(result.data||[]));});
-        }
-      }catch(error){
-        console.error('Gagal memuat transaction_items:',error);
-        notify('Transaksi terbaca, tetapi detail produk gagal dimuat: '+error.message,'err');
-      }
-    }
-    const itemsByTransaction={};
-    itemRows.forEach(item=>{
-      const transactionId=item.transaction_id??item.transactionId??item.trx_id;
-      if(transactionId===undefined||transactionId===null)return;
-      if(!itemsByTransaction[transactionId])itemsByTransaction[transactionId]=[];
-      itemsByTransaction[transactionId].push(normalizeReportItem(item));
-    });
-    reportRows=rows.map(row=>({...row,items:itemsByTransaction[row.id]||[]}));
+    try{const allRows=await fetchReportData(outletId,start,end);if(token!==reportLoadToken)return;
+      reportRows=allRows.filter(r=>paymentFilterMatch(String(r.channel||''),filters));
+    }catch(error){if(token===reportLoadToken)notify(error.message,'err');return}
     if(expandedReportId&&!reportRows.some(r=>String(r.id)===String(expandedReportId)))expandedReportId=null;
 
     const total=reportRows.reduce((s,r)=>s+Number(r.total||0),0);
@@ -2648,6 +2649,9 @@
     return {months,outlets:[...outletMap.values()].sort((a,b)=>b.revenue-a.revenue),products:[...productMap.values()].sort((a,b)=>b.qty-a.qty)};
   }
   async function fetchAnnualRows(start,end,outletId,includeItems=true){
+    const cacheKey=[start,end,outletId,includeItems?'items':'no-items'].join('|'),cached=annualRowsCache.get(cacheKey),now=Date.now();
+    if(cached&&now-cached.time<60000)return cached.rows;if(cached?.promise)return cached.promise;
+    const promise=(async()=>{
     const raw=await fetchAllRows(()=>{let q=sb.from('transactions').select('id,outlet_id,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)q=q.eq('outlet_id',outletId);if(start)q=q.gte('created_at',operationalRangeLowerBound(start));if(end)q=q.lt('created_at',operationalRangeUpperBound(end));return q;});
     const rows=operationalRowsInRange(raw,start,end);
     if(!includeItems||!rows.length)return rows.map(r=>({...r,items:[]}));
@@ -2664,6 +2668,7 @@
       }
     }
     return rows.map(r=>({...r,items:byTrx.get(String(r.id))||[]}));
+    })();annualRowsCache.set(cacheKey,{time:now,promise});try{const rows=await promise;annualRowsCache.set(cacheKey,{time:Date.now(),rows});return rows}catch(error){annualRowsCache.delete(cacheKey);throw error}
   }
   async function loadAnnualSummary(){
     const year=Number(document.getElementById('annualYear')?.value||getOperationalToday().getFullYear()),outletId=document.getElementById('annualOutlet')?.value||'',token=++annualLoadToken;
