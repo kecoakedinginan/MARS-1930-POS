@@ -256,6 +256,114 @@
     @media(prefers-reduced-motion:reduce){
       .mobile-admin-bottom button,.mobile-admin-subnav button{transition:none!important}
     }
+
+    /* Mobile overflow guard — isolated to small screens; desktop remains unchanged */
+    @media (max-width:620px){
+      html,body,#appView{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+      *,*::before,*::after{box-sizing:border-box}
+      .wrap,#appView,.wrap>section,.wrap>div,.wrap>header,
+      #tab-dashboard,#tab-outlets,#tab-reports,#tab-annual,#tab-presentation,
+      #tab-productsearch,#tab-apc,#tab-targets,#tab-unsold,#tab-cashiers,
+      #tab-categories,#tab-menu,#tab-settings{
+        min-width:0;max-width:100%
+      }
+      .wrap{width:100%;overflow-x:clip}
+      .wrap section.card,.wrap .card,.wrap .dashboard-section,
+      .wrap .insight-card,.wrap .dashboard-kpi{min-width:0;max-width:100%}
+      .wrap section.card>*,
+      .wrap .card>*,
+      .dashboard-section-title>*,
+      .section-title>*{min-width:0;max-width:100%}
+      .grid2,.grid3,.grid4,.insight-grid,.insight-chart-grid,
+      .dashboard-kpis,.dashboard-filters,.dashboard-payment-chart-grid,
+      .dashboard-payment-list,.payment-filter-grid,.target-row,
+      .conclusion-stat-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        min-width:0;max-width:100%
+      }
+      .insight-chart-grid,.dashboard-payment-chart-grid{grid-template-columns:minmax(0,1fr)!important}
+      .grid2>* ,.grid3>* ,.grid4>* ,
+      .insight-grid>* ,.insight-chart-grid>* ,
+      .dashboard-kpis>* ,.dashboard-filters>* ,
+      .dashboard-payment-chart-grid>* ,.dashboard-payment-list>* ,
+      .payment-filter-grid>* ,.target-row>*{
+        min-width:0;max-width:100%
+      }
+      .dashboard-section-title,.section-title,.dashboard-head,
+      .dashboard-head>div,.dashboard-section-title>div{
+        min-width:0;max-width:100%;flex-wrap:wrap
+      }
+      .dashboard-section-title h2,.section-title h2,
+      .dashboard-head h2,.card h2,.card h3{
+        overflow-wrap:anywhere;word-break:normal
+      }
+      .dashboard-kpi-value,.insight-value,.dashboard-channel-stat strong,
+      .card strong,.card p,.card small,.card label{
+        overflow-wrap:anywhere;min-width:0
+      }
+      .dashboard-filters>*,.payment-filter-grid>*,
+      .target-row>*,.filter-row>*,.form-row>*{min-width:0;max-width:100%}
+      input,select,textarea,.target-input,
+      input[type=date],input[type=datetime-local],input[type=month]{
+        width:100%;min-width:0;max-width:100%;box-sizing:border-box
+      }
+      .date-range,.date-filter,.date-filter-row,.date-input-group,
+      .date-range-filter,.filter-date-group{
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        min-width:0;max-width:100%;gap:7px
+      }
+      .date-range>*,.date-filter>*,.date-filter-row>*,
+      .date-input-group>*,.date-range-filter>*,.filter-date-group>*{
+        min-width:0;max-width:100%
+      }
+      .report-table-wrap,.table-wrap,.table-responsive,
+      .data-table-wrap,.ranking-table-wrap,.category-table-wrap,
+      .product-table-wrap,.summary-table-wrap{
+        display:block;width:100%;max-width:100%;min-width:0;
+        overflow-x:auto;overscroll-behavior-x:contain;
+        -webkit-overflow-scrolling:touch
+      }
+      .report-table-wrap table,.table-wrap table,.table-responsive table,
+      .data-table-wrap table,.ranking-table-wrap table,
+      .category-table-wrap table,.product-table-wrap table,
+      .summary-table-wrap table{
+        width:max-content;min-width:100%;max-width:none
+      }
+      .report-table-wrap th,.report-table-wrap td,
+      .table-wrap th,.table-wrap td,.table-responsive th,.table-responsive td{
+        white-space:nowrap
+      }
+      .dashboard-chart-wrap,.chart-wrap,.chart-container,
+      .insight-chart,.growth-chart,.comparison-chart,
+      .category-chart,.dashboard-chart{
+        min-width:0!important;max-width:100%!important;width:100%;
+      }
+      .dashboard-chart-wrap canvas,.chart-wrap canvas,
+      .chart-container canvas,.insight-chart canvas,
+      .growth-chart canvas,.comparison-chart canvas,
+      .category-chart canvas,.dashboard-chart canvas,
+      .dashboard-chart-wrap svg,.chart-wrap svg,.chart-container svg{
+        display:block;max-width:100%!important;
+      }
+      .sales-calendar-grid{width:100%;max-width:100%;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))}
+      .sales-calendar-day{min-width:0;overflow:hidden}
+      .sales-calendar-day small{font-size:clamp(7px,1.9vw,10px)}
+      .mobile-admin-subnav{width:100%;max-width:100%;min-width:0}
+      .mobile-admin-bottom{left:50%;right:auto;width:min(440px,calc(100% - 28px));max-width:calc(100% - 28px)}
+      .modal-backdrop{width:100%;max-width:100%;overflow-y:auto}
+      .modal,.modal-card,.conclusion-modal,.settings-drawer{
+        min-width:0;max-width:calc(100vw - 20px)
+      }
+      .conclusion-modal{width:100%}
+      .report-export-actions{min-width:0;max-width:100%;flex-wrap:wrap}
+      .report-export-actions button{min-width:0;max-width:100%}
+      .dashboard-category-ranking,.category-ranking,
+      .dashboard-category-detail,.category-sales-detail,
+      .sales-summary-card,.product-search-card,
+      .product-growth-card,.product-comparison-card{
+        min-width:0;max-width:100%;overflow-wrap:anywhere
+      }
+    }
   </style>
 </head>
 <body>
