@@ -206,7 +206,7 @@
           <p class="hint" style="margin-top:9px">Semua angka dan grafik mengikuti filter periode dan outlet.</p>
         </div>
         <div class="dashboard-kpis">
-          <div class="dashboard-kpi"><div class="dashboard-kpi-label">Total Omzet</div><div class="dashboard-kpi-value" id="dashboardRevenue">Rp 0</div><div class="comparison-note" id="dashboardRevenueCompare">Dibandingkan periode sebelumnya</div></div>
+          <div class="dashboard-kpi"><div class="dashboard-kpi-label">Total Omzet</div><div class="dashboard-kpi-value" id="dashboardRevenue">Rp 0</div><div class="muted" style="font-size:11px;margin-top:4px">Tanggal operasional · batas pukul 10.00</div><div class="comparison-note" id="dashboardRevenueCompare">Dibandingkan periode sebelumnya</div></div>
           <div class="dashboard-kpi"><div class="dashboard-kpi-label">Total Transaksi</div><div class="dashboard-kpi-value" id="dashboardTransactions">0</div><div class="comparison-note" id="dashboardTransactionsCompare">Dibandingkan periode sebelumnya</div></div>
           <div class="dashboard-kpi"><div class="dashboard-kpi-label">Produk Terjual</div><div class="dashboard-kpi-value" id="dashboardProducts">0 pcs</div><div class="comparison-note" id="dashboardProductsCompare">Dibandingkan periode sebelumnya</div></div>
           <div class="dashboard-kpi"><div class="dashboard-kpi-label">Outlet Aktif</div><div class="dashboard-kpi-value" id="dashboardOutlets">0</div><div class="comparison-note" id="dashboardOutletsCompare">Outlet aktif pada sistem</div></div>
@@ -451,7 +451,7 @@
 
         <div class="grid grid4" style="margin-top:14px">
           <div class="card stat" style="margin-top:0"><div class="label">Jumlah Transaksi</div><div class="value" id="reportCount">0</div></div>
-          <div class="card stat" style="margin-top:0"><div class="label">Total Omzet</div><div class="value" id="reportRevenue">Rp 0</div></div>
+          <div class="card stat" style="margin-top:0"><div class="label">Total Omzet</div><div class="value" id="reportRevenue">Rp 0</div><div class="muted" style="font-size:11px;margin-top:4px">Tanggal operasional · batas pukul 10.00</div></div>
           <div class="card stat" style="margin-top:0"><div class="label">Rata-rata Transaksi</div><div class="value" id="reportAverage">Rp 0</div></div>
           <div class="card stat" style="margin-top:0"><div class="label">Outlet Terbaca</div><div class="value" id="reportOutletCount">0</div></div>
           <div class="card stat" style="margin-top:0"><div class="label">Produk Terjual</div><div class="value" id="reportProductCount">0 pcs</div></div>
@@ -583,6 +583,29 @@
   function setLoginMsg(msg,err=false){const el=document.getElementById('loginMsg');el.textContent=msg;el.style.color=err?'#b91c1c':'var(--muted)'}
   function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function money(v){return 'Rp '+Math.round(Number(v||0)).toLocaleString('id-ID')}
+  // Sumber tanggal operasional khusus Admin: transaksi 00.00-09.59 masuk hari sebelumnya.
+  const ADMIN_OPERATIONAL_CUTOFF_HOUR = 10;
+  function localDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
+  function getOperationalDate(value){
+    const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
+    if(d.getHours()<ADMIN_OPERATIONAL_CUTOFF_HOUR)d.setDate(d.getDate()-1);
+    return localDateKey(d);
+  }
+  function getOperationalToday(){
+    const d=new Date();if(d.getHours()<ADMIN_OPERATIONAL_CUTOFF_HOUR)d.setDate(d.getDate()-1);
+    return d;
+  }
+  function operationalRowsInRange(rows,start,end){
+    return (rows||[]).map(r=>({...r,operational_date:getOperationalDate(r.created_at)}))
+      .filter(r=>r.operational_date&&(!start||r.operational_date>=start)&&(!end||r.operational_date<=end));
+  }
+  function operationalRangeLowerBound(start){
+    if(!start)return null;const [y,m,d]=start.split('-').map(Number);return new Date(y,m-1,d,0,0,0,0).toISOString();
+  }
+  function operationalRangeUpperBound(end){
+    if(!end)return null;
+    const [y,m,d]=end.split('-').map(Number);return new Date(y,m-1,d+1,ADMIN_OPERATIONAL_CUTOFF_HOUR,0,0,0).toISOString();
+  }
 
   async function signIn(){
     const email=document.getElementById('loginEmail').value.trim(); const password=document.getElementById('loginPassword').value;
@@ -1273,7 +1296,7 @@
   function localDateInput(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
   function dashboardDateRange(){
     const period=document.getElementById('dashboardPeriod')?.value||'month';
-    const now=new Date();const today=localDateInput(now);let start=today,end=today;
+    const now=getOperationalToday();const today=localDateInput(now);let start=today,end=today;
     if(period==='yesterday'){const d=new Date(now);d.setDate(d.getDate()-1);start=localDateInput(d);end=start}
     else if(period==='7days'){const d=new Date(now);d.setDate(d.getDate()-6);start=localDateInput(d)}
     else if(period==='30days'){const d=new Date(now);d.setDate(d.getDate()-29);start=localDateInput(d)}
@@ -1299,10 +1322,10 @@
   async function fetchDashboardRows(start,end,outletId){
     let query=sb.from('transactions').select('id,outlet_id,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});
     if(outletId)query=query.eq('outlet_id',outletId);
-    if(start)query=query.gte('created_at',start+'T00:00:00');
-    if(end)query=query.lt('created_at',end+'T23:59:59.999');
+    if(start)query=query.gte('created_at',operationalRangeLowerBound(start));
+    if(end)query=query.lt('created_at',operationalRangeUpperBound(end));
     const {data,error}=await query;if(error)throw error;
-    const rows=data||[],ids=rows.map(r=>r.id).filter(Boolean);let items=[];
+    const rows=operationalRowsInRange(data||[],start,end),ids=rows.map(r=>r.id).filter(Boolean);let items=[];
     if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error)throw result.error;items=result.data||[]}
     const byTrx={};items.forEach(item=>{const id=item.transaction_id??item.transactionId??item.trx_id;if(id===undefined||id===null)return;(byTrx[id] ||= []).push(normalizeReportItem(item))});
     return rows.map(r=>({...r,items:byTrx[r.id]||[]}));
@@ -1421,7 +1444,7 @@
     renderSelectedProducts();loadProductAnalytics();
   }
   function handleProductPeriodChange(){
-    const period=document.getElementById('productPeriod').value,now=new Date(),today=localDateInput(now);let start=today,end=today;
+    const period=document.getElementById('productPeriod').value,now=getOperationalToday(),today=localDateInput(now);let start=today,end=today;
     if(period==='7days'){const d=new Date(now);d.setDate(d.getDate()-6);start=localDateInput(d)}
     else if(period==='month')start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));
     const custom=period==='custom';document.getElementById('productStart').disabled=!custom;document.getElementById('productEnd').disabled=!custom;
@@ -1541,10 +1564,10 @@
     const outletId=document.getElementById('dashboardOutlet')?.value||'';const {start,end}=categoryDateRange();
     if(start&&end&&start>end){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
     let query=sb.from('transactions').select('id,outlet_id,created_at').order('created_at',{ascending:true});
-    if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',start+'T00:00:00');
-    if(end){const next=new Date(end+'T00:00:00');next.setDate(next.getDate()+1);query=query.lt('created_at',next.toISOString())}
+    if(outletId)query=query.eq('outlet_id',outletId);if(start)query=query.gte('created_at',operationalRangeLowerBound(start));
+    if(end)query=query.lt('created_at',operationalRangeUpperBound(end));
     const {data,error}=await query;if(error){notify('Gagal memuat analisis kategori: '+error.message,'err');return}
-    const txs=data||[],ids=txs.map(x=>x.id).filter(Boolean);let raw=[];
+    const txs=operationalRowsInRange(data||[],start,end),ids=txs.map(x=>x.id).filter(Boolean);let raw=[];
     if(ids.length){const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',ids);if(result.error){notify('Detail kategori gagal dimuat: '+result.error.message,'err');return}raw=result.data||[]}
     const txById=new Map(txs.map(t=>[String(t.id),t]));const totals=new Map();const trend=new Map();const productGroups=new Map();
     raw.forEach(item=>{
@@ -1617,11 +1640,7 @@
       qty, price, subtotal
     };
   }
-  function reportDayKey(value){
-    const d=new Date(value);
-    if(Number.isNaN(d.getTime())) return '';
-    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-  }
+  function reportDayKey(value){return getOperationalDate(value)}
   async function loadReports(){
     const outletId=document.getElementById('reportOutlet')?.value||'';
     const start=document.getElementById('reportStart')?.value||'';
@@ -1629,12 +1648,12 @@
     const filters=selectedPaymentFilters();
     let query=sb.from('transactions').select('id,outlet_id,cashier_name,total,channel,created_at,outlets(name,code)').order('created_at',{ascending:true});
     if(outletId)query=query.eq('outlet_id',outletId);
-    if(start)query=query.gte('created_at',start+'T00:00:00');
-    if(end)query=query.lt('created_at',end+'T23:59:59.999');
+    if(start)query=query.gte('created_at',operationalRangeLowerBound(start));
+    if(end)query=query.lt('created_at',operationalRangeUpperBound(end));
     const {data,error}=await query;
     if(error){notify(error.message,'err');return}
 
-    const rows=(data||[]).filter(r=>paymentFilterMatch(String(r.channel||''),filters));
+    const rows=operationalRowsInRange(data||[],start,end).filter(r=>paymentFilterMatch(String(r.channel||''),filters));
     const transactionIds=rows.map(r=>r.id).filter(Boolean);
     let itemRows=[];
     if(transactionIds.length){
@@ -1688,9 +1707,9 @@
     let rows='';
     reportRows.forEach(r=>{
       const qty=r.items.reduce((sum,item)=>sum+item.qty,0);
-      const time=new Date(r.created_at).toLocaleString('id-ID');
+      const time=new Date(r.created_at).toLocaleString('id-ID');const operationalDate=r.operational_date||getOperationalDate(r.created_at);
       rows+=`<tr>
-        <td>${esc(time)}</td><td>${esc(r.outlets?.name||'-')}</td><td>${esc(r.cashier_name||'-')}</td>
+        <td>${esc(time)} · Operasional ${esc(operationalDate)}</td><td>${esc(r.outlets?.name||'-')}</td><td>${esc(r.cashier_name||'-')}</td>
         <td><span class="report-method ${reportMethodClass(String(r.channel||''))}">${esc(r.channel||'-')}</span></td>
         <td style="font-weight:850;white-space:nowrap">${money(r.total)}</td>
         <td><button class="report-detail-btn" type="button" onclick="toggleReportDetail('${esc(r.id)}')">${String(expandedReportId)===String(r.id)?'Tutup Detail':'Detail Produk'} · ${qty}</button></td>
@@ -1771,8 +1790,8 @@
     const paymentMap={Cash:0,QRIS:0,Grab:0,Shopee:0,Gofood:0};
     reportRows.forEach(r=>{const key=String(r.channel||'');if(Object.prototype.hasOwnProperty.call(paymentMap,key))paymentMap[key]+=Number(r.total||0)});
     const paymentData=[['Pembayaran','Total Uang Masuk'],...Object.entries(paymentMap).map(([k,v])=>[k,v])];
-    const trxData=[['Waktu','Outlet','Kode Outlet','Kasir','Pembayaran','Total'],...reportRows.map(r=>[new Date(r.created_at).toLocaleString('id-ID'),r.outlets?.name||'-',r.outlets?.code||'-',r.cashier_name||'-',r.channel||'-',Number(r.total||0)])];
-    const itemData=[['Waktu','Outlet','Kasir','Pembayaran','Produk','Kategori','Qty','Harga Satuan','Subtotal'],...reportRows.flatMap(r=>r.items.map(i=>[new Date(r.created_at).toLocaleString('id-ID'),r.outlets?.name||'-',r.cashier_name||'-',r.channel||'-',i.name,i.category,i.qty,i.price,i.subtotal]))];
+    const trxData=[['Waktu Transaksi','Tanggal Operasional','Outlet','Kode Outlet','Kasir','Pembayaran','Total'],...reportRows.map(r=>[new Date(r.created_at).toLocaleString('id-ID'),r.operational_date||getOperationalDate(r.created_at),r.outlets?.name||'-',r.outlets?.code||'-',r.cashier_name||'-',r.channel||'-',Number(r.total||0)])];
+    const itemData=[['Waktu Transaksi','Tanggal Operasional','Outlet','Kasir','Pembayaran','Produk','Kategori','Qty','Harga Satuan','Subtotal'],...reportRows.flatMap(r=>r.items.map(i=>[new Date(r.created_at).toLocaleString('id-ID'),r.operational_date||getOperationalDate(r.created_at),r.outlets?.name||'-',r.cashier_name||'-',r.channel||'-',i.name,i.category,i.qty,i.price,i.subtotal]))];
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Ringkasan');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(paymentData),'Per Pembayaran');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(outletData),'Per Outlet');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(trxData),'Transaksi');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(itemData),'Detail Produk');
     const stamp=new Date().toISOString().slice(0,10);XLSX.writeFile(wb,`laporan-admin-${stamp}.xlsx`);notify('File Excel berhasil dibuat.');
   }
@@ -1784,10 +1803,10 @@
   let unsoldChart=null,unsoldCompareChart=null,apcOutletChart=null,apcProductChart=null,apcCompareChart=null,targetOutletChart=null;
   function paintInsightChart(old,canvasId,config){if(typeof Chart==='undefined')return old;const canvas=document.getElementById(canvasId);if(!canvas)return old;if(old)old.destroy();return new Chart(canvas,config)}
   function populateInsightOutlets(id){const el=document.getElementById(id);if(!el)return;const current=el.value;el.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.code)})</option>`).join('');if(outlets.some(o=>String(o.id)===String(current)))el.value=current;}
-  function localMonthValue(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+  function localMonthValue(d=getOperationalToday()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
   async function fetchInsightTransactions(start,end,outletId=''){
-    let q=sb.from('transactions').select('id,outlet_id,total,created_at,outlets(name,code)').gte('created_at',start+'T00:00:00').lt('created_at',end+'T23:59:59.999').order('created_at',{ascending:true});
-    if(outletId)q=q.eq('outlet_id',outletId);const {data,error}=await q;if(error)throw error;return data||[];
+    let q=sb.from('transactions').select('id,outlet_id,total,created_at,outlets(name,code)').gte('created_at',operationalRangeLowerBound(start)).lt('created_at',operationalRangeUpperBound(end)).order('created_at',{ascending:true});
+    if(outletId)q=q.eq('outlet_id',outletId);const {data,error}=await q;if(error)throw error;return operationalRowsInRange(data||[],start,end);
   }
   async function fetchInsightItems(tx){
     const ids=(tx||[]).map(x=>x.id);let raw=[];
@@ -1798,7 +1817,7 @@
   function aggregateInsightProducts(items){const map=new Map();(items||[]).forEach(it=>{const m=it.menu_items||{},id=String(m.id??it.menu_item_id??it.product_id??it.menu_id??'');if(!id)return;const x=map.get(id)||{id,name:m.name||it.name||'Produk',category:m.categories?.name||categories.find(c=>String(c.id)===String(m.category_id))?.name||'-',qty:0,revenue:0,transactions:new Set(),lastDate:null};x.qty+=it._qty;x.revenue+=it._subtotal;if(it.transaction_id)x.transactions.add(String(it.transaction_id));const dt=it._transaction?.created_at;if(dt&&(!x.lastDate||new Date(dt)>new Date(x.lastDate)))x.lastDate=dt;map.set(id,x)});return map;}
   function pctChange(current,previous){return previous?((current-previous)/previous)*100:(current?100:0)}
   function signedPct(v){return (v>0?'+':'')+v.toFixed(1)+'%'}
-  function loadUnsoldRanges(mode){const now=new Date();let start,end,prevStart,prevEnd,label;
+  function loadUnsoldRanges(mode){const now=getOperationalToday();let start,end,prevStart,prevEnd,label;
     if(mode==='week'){end=localDateInput(now);start=localDateInput(new Date(now.getFullYear(),now.getMonth(),now.getDate()-6));prevEnd=shiftDateInput(start,-1);prevStart=shiftDateInput(prevEnd,-6);label='7 hari';}
     else{start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));end=localDateInput(now);prevStart=localDateInput(new Date(now.getFullYear(),now.getMonth()-1,1));const prevLast=new Date(now.getFullYear(),now.getMonth(),0).getDate();prevEnd=localDateInput(new Date(now.getFullYear(),now.getMonth()-1,Math.min(now.getDate(),prevLast)));label='Bulan ini';}
     return {start,end,prevStart,prevEnd,label};
@@ -1819,7 +1838,7 @@
     }catch(e){notify('Gagal memuat analisis produk: '+(e.message||e),'err');}
   }
   async function loadApcAnalysis(){
-    const period=document.getElementById('apcPeriod')?.value||'month',outletId=document.getElementById('apcOutlet')?.value||'',now=new Date();let start,end,prevStart,prevEnd;
+    const period=document.getElementById('apcPeriod')?.value||'month',outletId=document.getElementById('apcOutlet')?.value||'',now=getOperationalToday();let start,end,prevStart,prevEnd;
     if(period==='month'){start=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));end=localDateInput(now);prevStart=localDateInput(new Date(now.getFullYear(),now.getMonth()-1,1));const prevLast=new Date(now.getFullYear(),now.getMonth(),0).getDate();prevEnd=localDateInput(new Date(now.getFullYear(),now.getMonth()-1,Math.min(now.getDate(),prevLast)));}
     else{const n=period==='7days'?7:30;end=localDateInput(now);start=localDateInput(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n+1));prevEnd=shiftDateInput(start,-1);prevStart=shiftDateInput(prevEnd,-n+1);}
     try{
@@ -1888,7 +1907,7 @@
     initTargetMonth();
     const month=document.getElementById('targetMonth').value||localMonthValue();
     const monthDate=`${month}-01`;
-    const [year,mon]=month.split('-').map(Number),today=new Date(),isCurrent=year===today.getFullYear()&&mon===today.getMonth()+1;
+    const [year,mon]=month.split('-').map(Number),today=getOperationalToday(),isCurrent=year===today.getFullYear()&&mon===today.getMonth()+1;
     const start=localDateInput(new Date(year,mon-1,1)),end=localDateInput(isCurrent?today:new Date(year,mon,0));
     try{
       await migrateLocalSalesTargets();
