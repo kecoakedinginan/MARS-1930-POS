@@ -406,6 +406,28 @@
         text-align:left!important;box-shadow:none!important
       }
       .mobile-detail-launcher:active{transform:scale(.985)}
+      /* Mobile dashboard follows the compact prototype: KPIs first, detail launchers below. */
+      #tab-dashboard>.dashboard-head{align-items:flex-start;gap:8px}
+      #tab-dashboard>.dashboard-head>.pill{display:none}
+      #tab-dashboard>.card:has(.dashboard-filters){padding:12px;margin-top:10px}
+      #tab-dashboard .dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0}
+      #tab-dashboard .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+      #tab-dashboard .dashboard-kpi{padding:12px;border-radius:14px}
+      #tab-dashboard .dashboard-kpi-value{font-size:clamp(18px,5vw,23px);line-height:1.2;overflow-wrap:anywhere}
+      #tab-dashboard>.grid.grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px!important}
+      #tab-dashboard>.grid.grid2>.card{margin-top:0!important;padding:0!important;min-width:0}
+      #tab-dashboard .mobile-detail-launcher{min-height:88px;padding:12px!important}
+      #tab-dashboard .dashboard-head[style*="margin-top:24px"]{margin-top:18px!important}
+      #tab-dashboard .highlight-size-control{display:none}
+      #tab-dashboard .category-analysis-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #tab-dashboard .category-analysis-card{padding:11px;border-radius:13px}
+      #tab-dashboard .category-analysis-value{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+      #tab-dashboard .dashboard-payment-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #tab-dashboard .dashboard-payment-chart-grid>.card{min-width:0;padding:0!important}
+      #tab-dashboard .dashboard-payment-chart-grid .mobile-detail-launcher{min-height:88px}
+      #tab-dashboard .dashboard-head h2{font-size:19px!important}
+      #tab-dashboard .dashboard-head .muted{font-size:11px;line-height:1.4}
+      #tab-dashboard .card.mobile-detail-source{margin-top:0!important}
       .mobile-detail-launcher .mobile-detail-icon{
         display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;
         background:var(--primary-soft);color:var(--primary2);font-size:20px
@@ -2607,12 +2629,13 @@
     function detailIcon(title){return (mobileDetailIcons.find(x=>x[0].test(title))||mobileDetailIcons[mobileDetailIcons.length-1])[1]}
     function initMobileDetailCards(){
       if(!window.matchMedia('(max-width: 620px)').matches)return;
-      const selectors='.report-table-wrap,.table-wrap,.dashboard-chart-wrap,.chart-wrap,.sales-calendar-grid,.dashboard-payment-list';
+      const selectors='.report-table-wrap,.table-wrap,.dashboard-chart-wrap,.chart-wrap,.sales-calendar-grid,.dashboard-payment-list,.category-analysis-kpis';
       document.querySelectorAll(selectors).forEach(node=>{
-        const card=node.closest('.card,.insight-card')||node;
+        const card=node.matches('.category-analysis-kpis')?node:(node.closest('.card,.insight-card')||node);
         if(card.dataset.mobileDetailReady==='1')return;
         if(card.closest('.mobile-detail-sheet'))return;
-        const titleNode=card.querySelector('.dashboard-section-title h3,.section-title h2,.section-title h3,h3,h2');
+        const titleNode=card.querySelector('.dashboard-section-title h3,.section-title h2,.section-title h3,h3,h2')||
+          (card.matches('.category-analysis-kpis')?document.querySelector('#tab-dashboard .dashboard-head[style*="margin-top:24px"] h2'):null);
         const title=(titleNode?.textContent||'Detail data').trim().replace(/\\s+/g,' ');
         if(!title)return;
         const original=document.createElement('div');
@@ -2623,6 +2646,7 @@
         launcher.innerHTML='<span class="mobile-detail-icon" aria-hidden="true">'+detailIcon(title)+'</span><span class="mobile-detail-copy"><strong></strong><small>Ketuk untuk melihat data lengkap</small></span><span class="mobile-detail-arrow" aria-hidden="true">›</span>';
         launcher.querySelector('strong').textContent=title;
         card.appendChild(launcher);card.appendChild(original);
+        card.classList.add('mobile-detail-source');
         card.dataset.mobileDetailReady='1';
         launcher.addEventListener('click',()=>openMobileDetail(original,title));
       });
