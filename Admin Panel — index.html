@@ -1530,7 +1530,17 @@
     const buckets=[1,2,3,4].map((week,index)=>({week,start:index*7+1,end:index===3?lastDay:Math.min((index+1)*7,lastDay),revenue:0,transactions:0,qty:0,operatingDays:0}));
     (rows||[]).forEach(row=>{const key=reportDayKey(row.created_at);if(!key)return;const date=new Date(key+'T00:00:00');if(date.getFullYear()!==year||date.getMonth()!==month)return;const day=date.getDate(),bucket=buckets[Math.min(3,Math.floor((day-1)/7))];bucket.revenue+=Number(row.total||0);bucket.transactions++;bucket.qty+=(row.items||[]).reduce((sum,item)=>sum+Number(item.qty||0),0)});
     const active=buckets.filter(b=>b.start<=lastDay);
-    active.forEach(b=>{const a=`${year}-${String(month+1).padStart(2,'0')}-${String(b.start).padStart(2,'0')}`,z=`${year}-${String(month+1).padStart(2,'0')}-${String(Math.min(b.end,Number(today.slice(8,10)))).padStart(2,'0')}`;if(a<=today){const status=operationalDayStatuses(rows,a,z,outletId);b.operatingDays=status.filter(x=>x==='operasional').length}});
+    active.forEach(b=>{
+      const a=`${year}-${String(month+1).padStart(2,'0')}-${String(b.start).padStart(2,'0')}`;
+      const bucketEnd=`${year}-${String(month+1).padStart(2,'0')}-${String(b.end).padStart(2,'0')}`;
+      // Batasi tanggal hanya untuk periode yang sedang berjalan. Pekan historis
+      // harus dihitung sampai akhir pekan, bukan sampai angka tanggal hari ini.
+      const z=bucketEnd>today?today:bucketEnd;
+      if(a<=today){
+        const status=operationalDayStatuses(rows,a,z,outletId);
+        b.operatingDays=status.filter(x=>x==='operasional').length;
+      }
+    });
     const prevStatuses=previousMonthLastWeekRows.length?operationalDayStatuses(previousMonthLastWeekRows,(()=>{const d=new Date(year,month-1,22);return localDateInput(d)})(),(()=>{const d=new Date(year,month,0);return localDateInput(d)})(),outletId):[];
     const previousLastWeek=(previousMonthLastWeekRows||[]).reduce((sum,row)=>sum+Number(row.total||0),0);const previousOperatingDays=prevStatuses.filter(x=>x==='operasional').length;
     const previousMonthLabel=new Date(year,month-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
@@ -1542,7 +1552,7 @@
       const change=(!isIncomplete&&currentAverage!==null&&previousAverage!==null&&previousAverage>0)?((currentAverage-previousAverage)/previousAverage*100):null;
       const cls=typeof change==='number'?(change>0?'comparison-positive':change<0?'comparison-negative':''):'';const changeText=typeof change==='number'?(change>0?'+':'')+change.toFixed(1)+'%':'—';
       const compareLabel=isFirstWeek?`Pembanding: Pekan 4 ${previousMonthLabel}`:(i>0?`Pembanding: Pekan ${prevBucket.week}`:'Belum ada pembanding');
-      const status=isIncomplete?'Periode berjalan':(b.operatingDays===0?'Belum ada hari operasional':'Rata-rata per hari operasional');
+      const status=isIncomplete?'Periode Berjalan':(b.operatingDays===0?'Belum ada hari operasional':'Rata-rata per hari operasional');
       return `<tr><td style="font-weight:800">Pekan ${b.week}<div class="muted" style="font-size:11px">${b.start}–${b.end} ${monthLabel}</div><div class="muted" style="font-size:10px">${compareLabel}</div><div class="muted" style="font-size:10px">${status} · ${b.operatingDays} hari</div></td><td class="dashboard-number">${money(b.revenue)}</td><td class="dashboard-number">${b.transactions.toLocaleString('id-ID')}</td><td class="dashboard-number">${b.qty.toLocaleString('id-ID')} pcs</td><td class="dashboard-number ${cls}">${changeText}</td></tr>`;
     }).join('')||'<tr><td colspan="5" class="dashboard-empty">Belum ada data penjualan.</td></tr>';
   }
