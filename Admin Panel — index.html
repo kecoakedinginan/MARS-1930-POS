@@ -2017,6 +2017,20 @@
     });
     return {months,outlets:[...outletMap.values()].sort((a,b)=>b.revenue-a.revenue),products:[...productMap.values()].sort((a,b)=>b.qty-a.qty)};
   }
+  async function fetchAnnualRows(start,end,outletId,includeItems=true){
+    const raw=await fetchAllRows(()=>{let q=sb.from('transactions').select('id,outlet_id,total,created_at,outlets(name,code)').order('created_at',{ascending:true});if(outletId)q=q.eq('outlet_id',outletId);if(start)q=q.gte('created_at',operationalRangeLowerBound(start));if(end)q=q.lt('created_at',operationalRangeUpperBound(end));return q;});
+    const rows=operationalRowsInRange(raw,start,end);
+    if(!includeItems||!rows.length)return rows.map(r=>({...r,items:[]}));
+    const byTrx=new Map(),ids=rows.map(r=>r.id).filter(Boolean);
+    // Pecah ID menjadi kelompok kecil agar URL/API request tidak terlalu besar.
+    for(let i=0;i<ids.length;i+=200){
+      const batch=ids.slice(i,i+200);
+      const result=await sb.from('transaction_items').select('*,menu_items(name,category_id,categories(name))').in('transaction_id',batch);
+      if(result.error)throw result.error;
+      (result.data||[]).forEach(item=>{const id=String(item.transaction_id??item.transactionId??item.trx_id??'');if(!id)return;if(!byTrx.has(id))byTrx.set(id,[]);byTrx.get(id).push(normalizeReportItem(item));});
+    }
+    return rows.map(r=>({...r,items:byTrx.get(String(r.id))||[]}));
+  }
   async function loadAnnualSummary(){
     const year=Number(document.getElementById('annualYear')?.value||getOperationalToday().getFullYear()),outletId=document.getElementById('annualOutlet')?.value||'',token=++annualLoadToken;
     const today=getOperationalToday(),currentYear=today.getFullYear(),start=`${year}-01-01`,end=year===currentYear?localDateInput(today):`${year}-12-31`,previousStart=`${year-1}-01-01`,previousEnd=year===currentYear?`${year-1}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`:`${year-1}-12-31`;
@@ -2024,7 +2038,7 @@
     ['annualRevenue','annualTransactions','annualApc','annualTarget'].forEach(id=>setText(id,'Memuat...'));
     try{
       const [rows,previousRows,targetResult]=await Promise.all([
-        fetchDashboardRows(start,end,outletId),fetchDashboardRows(previousStart,previousEnd,outletId),
+        fetchAnnualRows(start,end,outletId,true),fetchAnnualRows(previousStart,previousEnd,outletId,false),
         sb.from('sales_targets').select('outlet_id,target_month,target_amount').gte('target_month',`${year}-01-01`).lt('target_month',`${year+1}-01-01`)
       ]);
       if(token!==annualLoadToken)return;if(targetResult.error)throw targetResult.error;
