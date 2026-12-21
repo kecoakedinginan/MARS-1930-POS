@@ -460,7 +460,68 @@
       .mobile-detail-sheet-body .sales-calendar-day{min-height:60px;padding:7px 3px}
       .mobile-detail-sheet-body .sales-calendar-day small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
     }
-</style>
+
+    /* iPhone 15 / compact phone viewport tuning: 393 CSS px reference. */
+    @media (max-width:430px){
+      html,body{width:100%;max-width:100%;overflow-x:hidden}
+      body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+      #appView,.wrap{width:100%;min-width:0}
+      .wrap{padding:10px 12px 18px}
+      .top{padding:11px 12px;gap:8px;border-radius:16px;align-items:center}
+      .top .brand{gap:9px;min-width:0}
+      .top .logo{width:36px;height:36px;border-radius:11px;flex:none}
+      .top .brand h1{font-size:16px!important}
+      .top .brand .muted{font-size:10px;line-height:1.3}
+      .top>div:last-child{gap:6px!important}
+      .top #adminEmail{display:none}
+      .top #themeToggle{min-height:36px;padding:0 9px;font-size:11px}
+      .top button[onclick="signOut()"]{min-height:36px;padding:0 10px;font-size:11px}
+      .nav-shell{display:none!important}
+      .mobile-admin-subnav{margin:9px 0 8px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+      .mobile-admin-subnav::-webkit-scrollbar{display:none}
+      .mobile-admin-bottom{left:0;right:0;bottom:0;width:100%;padding:7px 12px calc(7px + env(safe-area-inset-bottom));min-height:calc(62px + env(safe-area-inset-bottom));z-index:1200}
+      .mobile-admin-bottom button{min-width:0;flex:1;min-height:48px;padding:4px 2px;gap:3px}
+      .mobile-admin-bottom button span{font-size:10px;line-height:1.1}
+      #tab-dashboard{margin-top:10px!important}
+      #tab-dashboard>.dashboard-head{gap:5px}
+      #tab-dashboard>.dashboard-head h2{font-size:19px!important;line-height:1.2}
+      #tab-dashboard>.dashboard-head .muted{font-size:11px;line-height:1.4}
+      #tab-dashboard>.card:has(.dashboard-filters){padding:11px!important;border-radius:15px}
+      #tab-dashboard .dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #tab-dashboard .dashboard-filters>div{min-width:0}
+      #tab-dashboard .dashboard-filters label{font-size:10px;margin-bottom:4px}
+      #tab-dashboard .dashboard-filters select,#tab-dashboard .dashboard-filters input{height:40px;min-width:0;padding:7px 8px;font-size:12px;border-radius:10px}
+      #tab-dashboard>.card:has(.dashboard-filters)>.hint{font-size:10px;line-height:1.35}
+      #tab-dashboard .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #tab-dashboard .dashboard-kpi{padding:11px 10px;min-height:94px;border-radius:14px}
+      #tab-dashboard .dashboard-kpi-label{font-size:10px;line-height:1.25}
+      #tab-dashboard .dashboard-kpi-value{font-size:clamp(17px,4.7vw,21px);line-height:1.2;letter-spacing:-.35px;margin-top:6px}
+      #tab-dashboard .dashboard-kpi .muted,#tab-dashboard .dashboard-kpi .comparison-note{font-size:9px;line-height:1.3}
+      #tab-dashboard>.grid.grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #tab-dashboard>.grid.grid2>.card{min-width:0;border-radius:14px}
+      #tab-dashboard .mobile-detail-launcher{min-height:82px;padding:10px!important;gap:8px}
+      #tab-dashboard .mobile-detail-launcher .mobile-detail-icon{width:36px;height:36px;border-radius:11px;font-size:18px}
+      #tab-dashboard .mobile-detail-launcher strong{font-size:11px;line-height:1.25}
+      #tab-dashboard .mobile-detail-launcher small{font-size:9px;line-height:1.25}
+      #tab-dashboard .mobile-detail-launcher .mobile-detail-arrow{font-size:17px}
+      #tab-dashboard .dashboard-payment-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #tab-dashboard .dashboard-payment-chart-grid>.card{min-width:0}
+      #tab-dashboard .dashboard-head[style*="margin-top:24px"]{align-items:flex-start!important}
+      #tab-dashboard .dashboard-head[style*="margin-top:24px"] h2{font-size:17px!important;line-height:1.25}
+      #tab-dashboard .dashboard-head[style*="margin-top:24px"] .muted{font-size:10px}
+      .mobile-detail-backdrop{padding:0}
+      .mobile-detail-sheet{width:100%;max-width:430px;max-height:calc(91dvh - env(safe-area-inset-top));padding:11px 12px calc(12px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+      .mobile-detail-sheet-body{padding-top:10px}
+      .mobile-detail-sheet-body .card{margin-top:10px;padding:12px;border-radius:14px}
+      .mobile-detail-sheet-body .dashboard-section-title{align-items:flex-start;gap:7px;flex-wrap:wrap}
+      .mobile-detail-sheet-body .dashboard-section-title h3{font-size:13px;line-height:1.3}
+      .mobile-detail-sheet-body .dashboard-chart-wrap,.mobile-detail-sheet-body .chart-wrap{height:230px}
+      .mobile-detail-sheet-body table{min-width:500px!important}
+      .mobile-detail-sheet-body .sales-calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+      .mobile-detail-sheet-body .sales-calendar-day{min-width:0;min-height:54px;padding:5px 2px}
+    }
+
+  </style>
 </head>
 <body>
   <div id="authView" class="auth">
