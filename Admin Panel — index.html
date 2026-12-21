@@ -394,6 +394,9 @@
     .mobile-detail-original{display:contents}
     /* Mobile detail launcher + bottom sheet. All rules are mobile-only. */
     @media (max-width:620px){
+      /* Hide dense original content on the page; it is shown only inside the opened sheet. */
+      .mobile-detail-original{display:none!important}
+      .mobile-detail-sheet-body>.mobile-detail-original{display:block!important}
       .mobile-detail-source{padding:0!important;overflow:hidden}
       .mobile-detail-source>.mobile-detail-original{display:none!important}
       .mobile-detail-launcher{
