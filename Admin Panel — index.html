@@ -190,6 +190,63 @@
     button:focus-visible{outline:3px solid rgba(16,185,129,.42);outline-offset:2px}
     @media(max-width:620px){.report-export-actions{width:100%}.report-export-actions button{flex:1}.section-title{flex-wrap:wrap}}
 
+
+    /* Mobile Admin MARS — responsive layer only; desktop styles remain untouched */
+    .mobile-admin-subnav,.mobile-admin-bottom{display:none}
+    @media(max-width:620px){
+      .wrap{padding:12px 12px 112px;max-width:100%}
+      .top{padding:12px 13px;border-radius:17px;gap:10px;align-items:center}
+      .top .brand{gap:9px;min-width:0}
+      .top .brand .logo{width:38px;height:38px;border-radius:12px}
+      .top .brand h1{font-size:16px!important}
+      .top .brand .muted{font-size:10px}
+      .top>div:last-child{gap:6px!important;flex:none}
+      #adminEmail{display:none}
+      .top>div:last-child button{min-height:36px;padding:0 9px;font-size:11px;border-radius:11px}
+      .theme-toggle{gap:5px}
+      .nav-shell{display:none!important}
+      .mobile-admin-subnav{display:flex;align-items:center;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:12px 0 10px;padding:2px 1px 5px}
+      .mobile-admin-subnav::-webkit-scrollbar{display:none}
+      .mobile-admin-subnav button{flex:0 0 auto;min-height:35px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap;box-shadow:none}
+      .mobile-admin-subnav button.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary2)}
+      .mobile-admin-bottom{display:flex;position:fixed;z-index:120;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 28px));padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:0 12px 34px rgba(15,23,42,.2);gap:4px}
+      .mobile-admin-bottom button{flex:1;min-width:0;min-height:54px;padding:5px 2px;border:0;border-radius:14px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;box-shadow:none;transition:background .2s,color .2s,transform .2s}
+      .mobile-admin-bottom button .mobile-nav-icon{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .mobile-admin-bottom button.active{background:var(--primary-soft);color:var(--primary2)}
+      .mobile-admin-bottom button:active{transform:scale(.96)}
+      #tab-dashboard{padding:13px!important;border-radius:17px!important}
+      .wrap>section.card:not(#tab-dashboard){border-radius:17px!important;margin-top:0!important;padding:14px!important}
+      .card{padding:13px;border-radius:16px}
+      .dashboard-head{gap:8px}
+      .dashboard-head h2{font-size:19px!important}
+      .dashboard-head>.pill{font-size:9px}
+      .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .dashboard-kpi{padding:12px;border-radius:14px}
+      .dashboard-kpi-value{font-size:clamp(18px,5vw,23px)}
+      .dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .dashboard-filters label{font-size:11px}
+      .dashboard-chart-wrap{height:230px}
+      .dashboard-payment-chart-grid{grid-template-columns:minmax(0,1fr)}
+      .dashboard-payment-chart-grid>.card:first-child{grid-column:auto}
+      .dashboard-payment-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .payment-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .report-export-actions{width:100%}
+      .report-export-actions button{flex:1}
+      .section-title{flex-wrap:wrap}
+      .report-table-wrap{max-width:100%}
+      .chart-wrap{height:245px}
+      .chart-wrap.tall{height:270px}
+      .settings-drawer{width:min(88vw,360px)}
+      .modal{padding:10px}
+      .modal-card{padding:14px;max-height:88vh}
+      .conclusion-modal{padding:14px}
+      .conclusion-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .sales-calendar-day{padding:5px 1px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .mobile-admin-bottom button,.mobile-admin-subnav button{transition:none!important}
+    }
   </style>
 </head>
 <body>
@@ -234,6 +291,22 @@
         <button id="tabBtnMenu" class="settings-nav-item" type="button" onclick="showTab('menu')"><svg viewBox="0 0 24 24"><path d="M3 2v8m4-8v8M3 6h4m-2 4v12M14 2v20m0-20c4 2 5 6 5 10h-5"/></svg>Menu</button>
         <button id="tabBtnGlobalSettings" class="settings-nav-item" type="button" onclick="showTab('settings')"><svg viewBox="0 0 24 24"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 10h6m2 2h6m2 4h6"/></svg>Pengaturan Global</button>
       </aside>
+
+      <div id="mobileAdminSubnav" class="mobile-admin-subnav" aria-label="Submenu Mobile Admin"></div>
+      <nav class="mobile-admin-bottom" aria-label="Navigasi Mobile Admin">
+        <button type="button" data-mobile-group="home" onclick="mobileNavigate('home')">
+          <svg class="mobile-nav-icon" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span>
+        </button>
+        <button type="button" data-mobile-group="reports" onclick="mobileNavigate('reports')">
+          <svg class="mobile-nav-icon" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span>Laporan</span>
+        </button>
+        <button type="button" data-mobile-group="products" onclick="mobileNavigate('products')">
+          <svg class="mobile-nav-icon" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Produk</span>
+        </button>
+        <button type="button" data-mobile-group="more" onclick="mobileNavigate('more')">
+          <svg class="mobile-nav-icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><path d="M5 5h14M5 19h14"/></svg><span>Lainnya</span>
+        </button>
+      </nav>
 
       <section id="tab-dashboard" class="card" style="background:transparent;border:0;box-shadow:none;padding:0;margin-top:16px">
         <div class="dashboard-head">
@@ -906,7 +979,32 @@
   window.addEventListener('resize',()=>requestAnimationFrame(updateNavIndicator));
   window.addEventListener('load',()=>requestAnimationFrame(updateNavIndicator));
 
+
+  const MOBILE_ADMIN_GROUPS={
+    home:[['dashboard','Dashboard'],['outlets','Outlet']],
+    reports:[['reports','Laporan Shift'],['annual','Rekap Tahunan'],['presentation','Laporan Presentasi']],
+    products:[['productsearch','Pencarian Produk'],['apc','Analisis APC'],['targets','Target Penjualan'],['unsold','Produk Tidak Laku'],['menu','Menu Produk'],['categories','Kategori']],
+    more:[['cashiers','Kasir'],['settings','Pengaturan']]
+  };
+  function mobileGroupForTab(tab){
+    return Object.keys(MOBILE_ADMIN_GROUPS).find(group=>MOBILE_ADMIN_GROUPS[group].some(item=>item[0]===tab))||'home';
+  }
+  function renderMobileAdminSubnav(group,activeTab){
+    const host=document.getElementById('mobileAdminSubnav');if(!host)return;
+    host.innerHTML=MOBILE_ADMIN_GROUPS[group].map(([id,label])=>'<button type="button" class="'+(id===activeTab?'active':'')+'" onclick="showTab(\''+id+'\')">'+label+'</button>').join('');
+  }
+  function updateMobileAdminNavigation(tab){
+    const group=mobileGroupForTab(tab);
+    document.querySelectorAll('.mobile-admin-bottom [data-mobile-group]').forEach(button=>button.classList.toggle('active',button.dataset.mobileGroup===group));
+    renderMobileAdminSubnav(group,tab);
+  }
+  function mobileNavigate(group){
+    const first=MOBILE_ADMIN_GROUPS[group]?.[0]?.[0]||'dashboard';
+    showTab(first);
+  }
+
   function showTab(tab){
+    updateMobileAdminNavigation(tab);
     ['dashboard','outlets','cashiers','categories','menu','productsearch','unsold','apc','targets','reports','annual','presentation','settings'].forEach(x=>{
       const p=document.getElementById('tab-'+x); const b=document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1));
       if(p)p.classList.toggle('hidden',x!==tab); if(b)b.classList.toggle('active',x===tab);
