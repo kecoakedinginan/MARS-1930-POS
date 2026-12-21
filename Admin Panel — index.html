@@ -459,6 +459,23 @@
       .mobile-detail-sheet-body .sales-calendar-grid{grid-template-columns:repeat(7,minmax(34px,1fr));gap:5px}
       .mobile-detail-sheet-body .sales-calendar-day{min-height:60px;padding:7px 3px}
       .mobile-detail-sheet-body .sales-calendar-day small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+      .mobile-detail-sheet-body .category-products-panel{padding:10px 10px 12px 14px!important}
+      .mobile-detail-sheet-body .category-products-title{font-size:11px!important;line-height:1.35}
+      .mobile-detail-sheet-body .category-products-table th,
+      .mobile-detail-sheet-body .category-products-table td{font-size:10px!important;padding:7px 5px!important;line-height:1.3}
+      /* Requested mobile-only full-width components. */
+      #tab-dashboard .dashboard-filters>div:has(#dashboardStart),
+      #tab-dashboard .dashboard-filters>div:has(#dashboardEnd),
+      #tab-productsearch .dashboard-filters>div:has(#productStart),
+      #tab-productsearch .dashboard-filters>div:has(#productEnd){grid-column:1/-1!important}
+      #tab-dashboard>.grid.grid2:has(h3)>.card:has(button[onclick="openDashboardConclusion()"]),
+      #tab-dashboard>.grid.grid2:has(.sales-calendar-grid)>.card{grid-column:1/-1!important}
+      #tab-dashboard>.grid.grid2:has(.sales-calendar-grid){grid-template-columns:minmax(0,1fr)!important}
+      #tab-dashboard>.grid.grid2:has(button[onclick="openDashboardConclusion()"]){grid-template-columns:minmax(0,1fr)!important}
+      #tab-reports>.grid.grid2:has(#totalBarChart),
+      #tab-productsearch>.grid.grid2:has(#productGrowthChart){grid-template-columns:minmax(0,1fr)!important}
+      #tab-reports>.grid.grid2:has(#totalBarChart)>.card,
+      #tab-productsearch>.grid.grid2:has(#productGrowthChart)>.card{grid-column:1/-1!important}
     }
 
     /* Keep all four mobile navigation items inside the iPhone viewport. */
@@ -2708,13 +2725,19 @@
       [/omzet|penjualan|ringkasan/i,'▧'],[/default/,'◫']
     ];
     function detailIcon(title){return (mobileDetailIcons.find(x=>x[0].test(title))||mobileDetailIcons[mobileDetailIcons.length-1])[1]}
+    let activeMobileDetail=null;
+    function resizeMobileDetailCharts(root){
+      if(!root||!window.Chart)return;
+      requestAnimationFrame(()=>root.querySelectorAll('canvas').forEach(canvas=>{
+        try{const chart=Chart.getChart(canvas);if(chart)chart.resize()}catch(e){}
+      }));
+    }
     function initMobileDetailCards(){
       if(!window.matchMedia('(max-width: 620px)').matches)return;
       const selectors='.report-table-wrap,.table-wrap,.dashboard-chart-wrap,.chart-wrap,.sales-calendar-grid,.dashboard-payment-list,.category-analysis-kpis';
       document.querySelectorAll(selectors).forEach(node=>{
-        const card=node.matches('.category-analysis-kpis')?node:(node.closest('.card,.insight-card')||node);
-        if(card.dataset.mobileDetailReady==='1')return;
-        if(card.closest('.mobile-detail-sheet'))return;
+        const card=node.matches('.category-analysis-kpis')?node:(node.closest('.insight-chart,.chart-card,.card,.insight-card')||node);
+        if(card.dataset.mobileDetailReady==='1'||card.closest('.mobile-detail-sheet'))return;
         const titleNode=card.querySelector('.dashboard-section-title h3,.section-title h2,.section-title h3,h3,h2')||
           (card.matches('.category-analysis-kpis')?document.querySelector('#tab-dashboard .dashboard-head[style*="margin-top:24px"] h2'):null);
         const title=(titleNode?.textContent||'Detail data').trim().replace(/\\s+/g,' ');
@@ -2736,16 +2759,24 @@
       const backdrop=document.getElementById('mobileDetailBackdrop');
       const heading=document.getElementById('mobileDetailTitle');
       const body=document.getElementById('mobileDetailBody');
-      if(!backdrop||!body)return;
-      heading.textContent=title;body.replaceChildren();
-      const clone=original.cloneNode(true);
-      clone.querySelectorAll('canvas').forEach(canvas=>{
-        try{const img=document.createElement('img');img.src=canvas.toDataURL('image/png');img.alt=title+' chart';img.style.cssText='display:block;width:100%;height:auto';canvas.replaceWith(img)}catch(e){}
-      });
-      body.appendChild(clone);backdrop.classList.add('show');document.body.style.overflow='hidden';
+      if(!backdrop||!body||!original)return;
+      if(activeMobileDetail)closeMobileDetail();
+      const placeholder=document.createComment('mobile-detail-original-position');
+      original.parentNode.insertBefore(placeholder,original);
+      activeMobileDetail={original,placeholder};
+      heading.textContent=title;body.replaceChildren();body.appendChild(original);
+      backdrop.classList.add('show');backdrop.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+      resizeMobileDetailCharts(original);
     }
     function closeMobileDetail(){
-      document.getElementById('mobileDetailBackdrop')?.classList.remove('show');
+      const backdrop=document.getElementById('mobileDetailBackdrop');
+      if(activeMobileDetail){
+        const {original,placeholder}=activeMobileDetail;
+        if(placeholder.parentNode)placeholder.parentNode.insertBefore(original,placeholder);
+        placeholder.remove();activeMobileDetail=null;
+      }
+      backdrop?.classList.remove('show');backdrop?.setAttribute('aria-hidden','true');
       document.body.style.overflow='';
     }
     window.closeMobileDetail=closeMobileDetail;
