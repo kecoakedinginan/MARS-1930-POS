@@ -1111,7 +1111,7 @@
       </section>
 
       <section id="tab-reports" class="card hidden">
-        <div class="section-title"><div><h2>Laporan</h2><p class="muted">Laporan operasional dari data transaksi Supabase.</p></div><div class="report-export-actions"><button class="secondary desktop-product-export" type="button" onclick="exportProductSalesXlsx()">Export Excel Per Produk</button><button class="secondary" type="button" onclick="exportReportXlsx()">Export Excel</button></div></div>
+        <div class="section-title"><div><h2>Laporan</h2><p class="muted">Laporan operasional dari data transaksi Supabase.</p></div><div class="report-export-actions"><button class="secondary desktop-product-export" type="button" onclick="exportProductSalesXlsx()">Export Excel Per Produk</button><button class="secondary" type="button" onclick="exportMenuPriceSalesXlsx()">Export Harga & Terjual</button><button class="secondary" type="button" onclick="exportReportXlsx()">Export Excel</button></div></div>
         <div class="card" style="box-shadow:none;margin-top:14px;background:var(--surface2)">
           <div class="grid grid3">
             <div><label>Outlet</label><select id="reportOutlet"><option value="">Semua outlet</option></select></div>
@@ -2664,6 +2664,62 @@
     const period=safeDate(start)&&safeDate(end)?safeDate(start)+'_'+safeDate(end):new Date().toISOString().slice(0,10);
     XLSX.writeFile(wb,'MARS-Data-Menu-dan-Penjualan-'+period+'.xlsx');
     notify('Export berhasil: seluruh menu dan rincian per kategori sudah masuk.');
+  }
+
+  async function exportMenuPriceSalesXlsx(){
+    if(typeof XLSX==='undefined'){notify('Modul Excel belum termuat. Coba refresh.','err');return}
+    const button=[...document.querySelectorAll('button')].find(el=>el.getAttribute('onclick')==='exportMenuPriceSalesXlsx()');
+    if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Menyiapkan Excel...'}
+    try{
+      const outletId=document.getElementById('reportOutlet')?.value||'';
+      const start=document.getElementById('reportStart')?.value||'';
+      const end=document.getElementById('reportEnd')?.value||'';
+      if(start&&end&&start>end){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
+      // Ambil seluruh channel pembayaran; ekspor ini tidak mengikuti centang filter pembayaran.
+      const rows=await fetchReportData(outletId,start,end);
+      const grouped=new Map();
+      const keyOf=(name,category)=>String(name||'').trim().toLocaleLowerCase('id-ID')+'|'+String(category||'Tanpa kategori').trim().toLocaleLowerCase('id-ID');
+      (menuItems||[]).forEach(menu=>{
+        const name=String(menu.name||'').trim();if(!name)return;
+        const category=String(menu.categories?.name||'Tanpa kategori').trim()||'Tanpa kategori';
+        grouped.set(keyOf(name,category),{name,category,price:Number(menu.price||0),qty:0});
+      });
+      rows.forEach(row=>(row.items||[]).forEach(item=>{
+        const name=String(item.name||'Produk').trim()||'Produk';
+        const category=String(item.category||'Tanpa kategori').trim()||'Tanpa kategori';
+        const key=keyOf(name,category);
+        if(!grouped.has(key))grouped.set(key,{name,category,price:Number(item.price||0),qty:0});
+        const product=grouped.get(key);
+        product.qty+=Number(item.qty||0);
+        if(!product.price)product.price=Number(item.price||0);
+      }));
+      const products=[...grouped.values()].sort((a,b)=>a.category.localeCompare(b.category,'id')||a.name.localeCompare(b.name,'id'));
+      if(!products.length){notify('Daftar menu belum tersedia.','err');return}
+      const outletLabel=document.getElementById('reportOutlet')?.selectedOptions?.[0]?.text||'Semua outlet';
+      const wb=XLSX.utils.book_new();
+      const data=[
+        ['DATA HARGA & PENJUALAN PRODUK'],
+        ['Outlet',outletLabel],
+        ['Tanggal Mulai',start||'Semua tanggal'],
+        ['Tanggal Akhir',end||'Terbaru'],
+        ['Catatan','TERJUAL dihitung dari seluruh channel pembayaran pada periode terpilih.'],
+        [],
+        ['NAMA PRODUK','KATEGORI','HARGA','TERJUAL'],
+        ...products.map(p=>[p.name,p.category,p.price,p.qty]),
+        [],
+        ['TOTAL PRODUK',products.length,'TOTAL TERJUAL',products.reduce((sum,p)=>sum+p.qty,0)]
+      ];
+      const ws=XLSX.utils.aoa_to_sheet(data);
+      ws['!cols']=[{wch:36},{wch:25},{wch:18},{wch:16}];
+      ws['!autofilter']={ref:'A7:D'+(7+products.length)};
+      XLSX.utils.book_append_sheet(wb,ws,'Harga dan Terjual');
+      const safe=v=>v&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)?v:'';
+      const period=(safe(start)||'awal')+'_'+(safe(end)||'terbaru');
+      const outletSlug=outletId?'Outlet-Terpilih':'Semua-Outlet';
+      XLSX.writeFile(wb,'MARS-Harga-dan-Terjual-'+outletSlug+'-'+period+'.xlsx');
+      notify('Excel harga dan jumlah terjual berhasil dibuat.');
+    }catch(error){console.error(error);notify('Export gagal: '+(error.message||error),'err')}
+    finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Export Harga & Terjual'}}
   }
 
   function exportReportXlsx(){
