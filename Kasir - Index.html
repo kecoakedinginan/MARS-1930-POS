@@ -282,7 +282,29 @@ main button:active{transform:scale(.975)!important}
 #tab-terjual .sales-live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
 </style>
 
-</head>
+
+<style id="cashier-topbar-logo">
+/* Logo MARS putih: desktop saja, mobile tetap seperti sebelumnya. */
+@media(min-width:768px){
+  header{position:relative!important}
+  .cashier-top-center-logotype{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    display:block;
+    width:clamp(150px,15vw,205px);
+    height:38px;
+    object-fit:contain;
+    filter:brightness(0) invert(1);
+    pointer-events:none;
+  }
+}
+@media(max-width:767px){
+  .cashier-top-center-logotype{display:none!important}
+}
+</style>
+\n</head>
 <body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between pb-24">
 
     <!-- TOP HEADER / GLOBAL BAR -->
@@ -299,7 +321,7 @@ main button:active{transform:scale(.975)!important}
                     <p class="text-xs text-emerald-400 truncate">Kasir: <span id="headerCashierName" class="font-semibold text-white">Admin</span></p>
                 </div>
             </div>
-            <div class="flex items-center gap-4 text-xs bg-emerald-900/60 px-4 py-2 rounded-xl border border-emerald-800">
+            <img class="cashier-top-center-logotype" src="https://raw.githubusercontent.com/kecoakedinginan/MARS-1930-POS/main/LOGO%20MARS.svg" alt="MARS">\n            <div class="flex items-center gap-4 text-xs bg-emerald-900/60 px-4 py-2 rounded-xl border border-emerald-800">
                 <div><span aria-hidden="true" style="display:inline-flex;vertical-align:middle;margin-right:4px"><svg class="nav-icon" style="width:15px;height:15px;margin:0" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span id="headerDateDisplay" class="font-medium text-emerald-200"></span></div>
                 <div><span aria-hidden="true" style="display:inline-flex;vertical-align:middle;margin-right:4px"><svg class="nav-icon" style="width:15px;height:15px;margin:0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Masuk: <span id="headerTimeIn" class="font-medium text-emerald-200">-</span> | Closing: <span id="headerTimeOut" class="font-medium text-emerald-200">-</span></div>
             </div>
