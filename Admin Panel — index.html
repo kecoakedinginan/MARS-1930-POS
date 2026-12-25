@@ -3025,7 +3025,7 @@
 
   let productHppByKey={},pendingHppUpload=null,hppLoadToken=0;
   const HPP_STORAGE_PATH='hpp-real.json';
-  function normalizeHppName(value){return String(value??'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase('id-ID')}
+  function normalizeHppName(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('id-ID')}
   function hppCategoryName(menu){const categoryId=menu?.category_id??menu?.categoryId;return String(menu?.categories?.name||categories.find(c=>String(c.id)===String(categoryId))?.name||'').trim()}
   function hppProductKey(name,category){return normalizeHppName(name)+'::'+normalizeHppName(category)}
   function hppMenuKey(menu){return hppProductKey(menu?.name,hppCategoryName(menu))}
