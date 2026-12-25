@@ -40,11 +40,31 @@ jobs:
         working-directory: android-app
         run: |
           mkdir -p www
-          cp "../Kasir - Index.html" www/index.html
+          cat > www/index.html <<'HTML'
+          <!doctype html>
+          <html lang="id">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>MARS Kasir</title>
+          <body style="font:16px system-ui;padding:24px">Menghubungkan ke Kasir MARS...</body>
+          </html>
+          HTML
           npm init -y
           npm install @capacitor/core @capacitor/android
           npm install --save-dev @capacitor/cli
           npx cap init "MARS Kasir" "id.mars1930.kasir" --web-dir=www
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "id.mars1930.kasir",
+            "appName": "MARS Kasir",
+            "webDir": "www",
+            "server": {
+              "url": "https://kecoakedinginan.github.io/MARS-1930-POS/Kasir%20-%20Index.html",
+              "cleartext": false,
+              "allowNavigation": ["kecoakedinginan.github.io"]
+            }
+          }
+          JSON
           npx cap add android
           npx cap sync android
 
