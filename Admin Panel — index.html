@@ -3029,7 +3029,27 @@
   function hppCategoryName(menu){const categoryId=menu?.category_id??menu?.categoryId;return String(menu?.categories?.name||categories.find(c=>String(c.id)===String(categoryId))?.name||'').trim()}
   function hppProductKey(name,category){return normalizeHppName(name)+'::'+normalizeHppName(category)}
   function hppMenuKey(menu){return hppProductKey(menu?.name,hppCategoryName(menu))}
-  function parseHppAmount(value){if(typeof value==='number'&&Number.isFinite(value))return Math.round(value);const raw=String(value??'').trim(),digits=raw.replace(/[^0-9]/g,'');return raw&&digits?Number(digits):null}
+  function parseHppAmount(value){
+    if(typeof value==='number'&&Number.isFinite(value))return Math.round(value);
+    const raw=String(value??'').trim();
+    if(!raw)return null;
+    let text=raw.replace(/[^0-9,.-]/g,'');
+    if(!/\d/.test(text))return null;
+    const comma=text.lastIndexOf(','),dot=text.lastIndexOf('.');
+    if(comma>=0&&dot>=0){
+      const decimal=comma>dot?',':'.',group=decimal===','?'.':',';
+      text=text.split(group).join('');
+      if(decimal===',')text=text.replace(/,/g,'.');
+      else text=text.replace(/,/g,'');
+    }else if(comma>=0||dot>=0){
+      const sep=comma>=0?',':'.',parts=text.split(sep),tail=parts[parts.length-1];
+      const isDecimal=tail.length===1||tail.length===2;
+      if(isDecimal&&parts.length>1)text=parts.slice(0,-1).join('')+'.'+tail;
+      else text=parts.join('');
+    }
+    const amount=Number(text);
+    return Number.isFinite(amount)?Math.round(amount):null;
+  }
   function populateHppProfitOutlet(){
     const el=document.getElementById('hppProfitOutlet');if(!el)return;const current=el.value;
     el.innerHTML='<option value="">Semua outlet</option>'+outlets.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+' ('+esc(o.code)+')</option>').join('');
