@@ -948,9 +948,9 @@
       <section id="tab-hpp" class="card hidden">
         <div class="section-title"><div><h2>Kalkulator HPP & Gross Profit</h2><p class="muted">HPP per menu dari file Excel; harga dan penjualan mengikuti database MARS.</p></div><button class="secondary" type="button" onclick="loadHppProfit()">Refresh</button></div>
         <div class="card" style="box-shadow:none;margin-top:14px;background:var(--surface2)">
-          <div class="section-title"><div><h3 style="font-size:15px">Upload HPP REAL</h3><p class="muted">Hanya membaca NAMA PRODUK kolom B dan HPP kolom G pada sheet pertama.</p></div><span class="pill">Kolom G saja</span></div>
+          <div class="section-title"><div><h3 style="font-size:15px">Upload HPP REAL</h3><p class="muted">Membaca NAMA PRODUK, KATEGORI, dan HPP berdasarkan nama header pada sheet pertama. Kolom NO hanya nomor urut.</p></div><span class="pill">HPP saja yang diimpor</span></div>
           <div class="grid grid2" style="margin-top:12px;align-items:end"><div><label>File Excel HPP</label><input id="hppUploadFile" type="file" accept=".xlsx,.xls,.xlsm"></div><div><button class="primary" type="button" onclick="previewHppUpload()">Periksa File</button></div></div>
-          <div id="hppUploadPreview" class="hint" style="margin-top:12px">Belum ada file yang diperiksa. HPP dicocokkan berdasarkan nama menu.</div>
+          <div id="hppUploadPreview" class="hint" style="margin-top:12px">Belum ada file yang diperiksa. Header wajib: NAMA PRODUK, KATEGORI, HPP. Kolom NO diabaikan.</div>
           <div class="actions" style="margin-top:10px"><button id="hppApplyUpload" class="primary" type="button" disabled onclick="applyHppUpload()">Terapkan HPP yang Cocok</button></div>
           <p class="hint" style="margin-top:9px">Nama yang tidak cocok dilewati dan tidak mengubah HPP menu lain. HPP tersimpan di penyimpanan cloud aplikasi.</p>
         </div>
@@ -3077,18 +3077,35 @@
     try{
       if(typeof XLSX==='undefined')throw new Error('Modul Excel belum termuat. Refresh halaman lalu coba lagi.');
       const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheet=wb.Sheets[wb.SheetNames[0]];if(!sheet)throw new Error('Sheet pertama tidak ditemukan.');
-      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});let header=rows.findIndex(r=>normalizeImportHeader(r[1])==='NAMA PRODUK'&&normalizeImportHeader(r[2])==='KATEGORI'&&normalizeImportHeader(r[6])==='HPP');if(header<0)throw new Error('Header kolom B (NAMA PRODUK), C (KATEGORI), dan G (HPP) tidak ditemukan.');
-      const values=new Map(),duplicates=[];rows.slice(header+1).forEach(r=>{
-        const name=String(r[1]??'').trim(),category=String(r[2]??'').trim(),hpp=parseHppAmount(r[6]),key=hppProductKey(name,category);
-        if(!normalizeHppName(name)||!normalizeHppName(category)||hpp===null)return;
+      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+      const headerIndex=rows.findIndex(row=>{
+        const headers=row.map(v=>normalizeImportHeader(v).replace(/^\\uFEFF/,''));
+        return headers.includes('NAMA PRODUK')&&headers.includes('KATEGORI')&&headers.includes('HPP');
+      });
+      if(headerIndex<0)throw new Error('Header wajib NAMA PRODUK, KATEGORI, dan HPP tidak ditemukan pada sheet pertama.');
+      const headers=rows[headerIndex].map(v=>normalizeImportHeader(v).replace(/^\\uFEFF/,''));
+      const nameIdx=headers.indexOf('NAMA PRODUK'),categoryIdx=headers.indexOf('KATEGORI'),hppIdx=headers.indexOf('HPP');
+      const values=new Map(),duplicates=[],blankHpp=[];
+      rows.slice(headerIndex+1).forEach((r,i)=>{
+        const name=String(r[nameIdx]??'').replace(/\\u00a0/g,' ').trim();
+        const category=String(r[categoryIdx]??'').replace(/\\u00a0/g,' ').trim();
+        if(!name&&!category)return;
+        if(!normalizeHppName(name)||!normalizeHppName(category))return;
+        const rawHpp=r[hppIdx],hpp=parseHppAmount(rawHpp),key=hppProductKey(name,category);
+        if(hpp===null){blankHpp.push({name,category,row:headerIndex+i+2});return}
         if(values.has(key))duplicates.push(name+' / '+category);
         values.set(key,{name,category,hpp});
       });
-      if(!values.size)throw new Error('Tidak ada data yang terbaca dari kolom B, C, dan G.');
+      if(!values.size)throw new Error('Tidak ada nilai HPP yang valid. Periksa isi kolom HPP.');
       const matches=[],unmatched=[];values.forEach(v=>menuItems.some(m=>hppMenuKey(m)===hppProductKey(v.name,v.category))?matches.push(v):unmatched.push(v));
       if(!matches.length)throw new Error('Tidak ada kombinasi nama produk dan kategori yang cocok dengan master menu MARS.');
-      pendingHppUpload={matches,unmatched,duplicates,fileName:file.name};
-      host.innerHTML='<strong>'+esc(file.name)+'</strong><div class="hpp-upload-summary"><div><strong>'+matches.length+'</strong><div class="hint">Nama + kategori cocok</div></div><div><strong>'+unmatched.length+'</strong><div class="hint">Tidak ditemukan</div></div><div><strong>'+duplicates.length+'</strong><div class="hint">Duplikat nama + kategori</div></div></div><p class="hint" style="margin-top:9px">Hanya '+matches.length+' kombinasi nama + kategori yang cocok akan diperbarui. Data yang tidak cocok dilewati.</p>';apply.disabled=false;
+      pendingHppUpload={matches,unmatched,duplicates,blankHpp,fileName:file.name};
+      const previewRows=matches.map(v=>'<tr><td>'+esc(v.name)+'</td><td>'+esc(v.category)+'</td><td style="text-align:right;white-space:nowrap"><strong>'+money(v.hpp)+'</strong></td></tr>').join('');
+      const unmatchedNote=unmatched.length?'<p class="hint" style="margin-top:8px;color:var(--danger)">'+unmatched.length+' produk tidak cocok dengan master menu dan akan dilewati.</p>':'';
+      const blankNote=blankHpp.length?'<p class="hint" style="margin-top:6px">'+blankHpp.length+' baris HPP kosong dilewati; nilai HPP yang sudah tersimpan tidak dihapus atau diubah.</p>':'';
+      const duplicateNote=duplicates.length?'<p class="hint" style="margin-top:6px;color:var(--danger)">Peringatan: '+duplicates.length+' kombinasi duplikat ditemukan. Baris terakhir untuk kombinasi yang sama akan digunakan.</p>':'';
+      host.innerHTML='<strong>'+esc(file.name)+'</strong><div class="hpp-upload-summary"><div><strong>'+matches.length+'</strong><div class="hint">Nama + kategori cocok</div></div><div><strong>'+unmatched.length+'</strong><div class="hint">Tidak ditemukan</div></div><div><strong>'+blankHpp.length+'</strong><div class="hint">HPP kosong</div></div></div><p class="hint" style="margin-top:9px">Pratinjau nilai HPP yang akan diperbarui (sudah dibulatkan ke rupiah penuh):</p><div style="max-height:320px;overflow:auto;margin-top:8px;border:1px solid var(--border);border-radius:12px"><table class="import-sample"><thead><tr><th>NAMA PRODUK</th><th>KATEGORI</th><th style="text-align:right">HPP</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+unmatchedNote+blankNote+duplicateNote+'<p class="hint" style="margin-top:9px">Hanya '+matches.length+' kombinasi nama + kategori yang cocok akan diperbarui. Kolom NO diabaikan; TOTAL TERJUAL tidak diperlukan.</p>';
+      apply.disabled=false;
     }catch(error){host.textContent=error.message||'File tidak dapat dibaca.';notify(host.textContent,'err')}
   }
   async function applyHppUpload(){
