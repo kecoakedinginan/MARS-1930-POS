@@ -31,6 +31,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Create Android project directory
+        run: mkdir -p android-app
+
       - name: Prepare Capacitor project
         working-directory: android-app
         run: |
