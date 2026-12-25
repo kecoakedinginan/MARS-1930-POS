@@ -3079,16 +3079,16 @@
       const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheet=wb.Sheets[wb.SheetNames[0]];if(!sheet)throw new Error('Sheet pertama tidak ditemukan.');
       const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
       const headerIndex=rows.findIndex(row=>{
-        const headers=row.map(v=>normalizeImportHeader(v).replace(/^\\uFEFF/,''));
+        const headers=row.map(v=>normalizeImportHeader(v).replace(/^\uFEFF/,''));
         return headers.includes('NAMA PRODUK')&&headers.includes('KATEGORI')&&headers.includes('HPP');
       });
       if(headerIndex<0)throw new Error('Header wajib NAMA PRODUK, KATEGORI, dan HPP tidak ditemukan pada sheet pertama.');
-      const headers=rows[headerIndex].map(v=>normalizeImportHeader(v).replace(/^\\uFEFF/,''));
+      const headers=rows[headerIndex].map(v=>normalizeImportHeader(v).replace(/^\uFEFF/,''));
       const nameIdx=headers.indexOf('NAMA PRODUK'),categoryIdx=headers.indexOf('KATEGORI'),hppIdx=headers.indexOf('HPP');
       const values=new Map(),duplicates=[],blankHpp=[];
       rows.slice(headerIndex+1).forEach((r,i)=>{
-        const name=String(r[nameIdx]??'').replace(/\\u00a0/g,' ').trim();
-        const category=String(r[categoryIdx]??'').replace(/\\u00a0/g,' ').trim();
+        const name=String(r[nameIdx]??'').replace(/\u00a0/g,' ').trim();
+        const category=String(r[categoryIdx]??'').replace(/\u00a0/g,' ').trim();
         if(!name&&!category)return;
         if(!normalizeHppName(name)||!normalizeHppName(category))return;
         const rawHpp=r[hppIdx],hpp=parseHppAmount(rawHpp),key=hppProductKey(name,category);
