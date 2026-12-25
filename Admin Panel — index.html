@@ -3166,7 +3166,6 @@
     const categoryMap=new Map();productRows.filter(p=>p.hasHpp).forEach(p=>categoryMap.set(p.category,(categoryMap.get(p.category)||0)+p.totalGross));
     const cats=[...categoryMap.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
     if(catCanvas&&cats.length)hppCategoryChart=new Chart(catCanvas,{type:'doughnut',data:{labels:cats.map(x=>x[0]),datasets:[{data:cats.map(x=>x[1]),backgroundColor:palette,borderWidth:2,borderColor:getComputedStyle(document.body).getPropertyValue('--surface').trim()||'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+money(c.raw)}}}}});
-    else if(catCanvas)catCanvas.parentElement.innerHTML='<div class="dashboard-empty">Belum ada Gross Profit per kategori pada periode ini.</div>';
   }
   async function loadHppProfit(){
     const token=++hppLoadToken,host=document.getElementById('hppProductCards');if(!host)return;host.innerHTML='<div class="dashboard-empty">Memuat data...</div>';
