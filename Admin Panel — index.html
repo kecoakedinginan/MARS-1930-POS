@@ -838,10 +838,10 @@
     .hpp-insight-card{padding:14px;border:1px solid var(--border);border-radius:15px;background:var(--surface2);min-width:0}
     .hpp-insight-card small{color:var(--muted);font-size:11px;font-weight:750}
     .hpp-insight-card strong{display:block;font-size:14px;margin-top:6px;overflow-wrap:anywhere}
-    .hpp-chart-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:16px}
+    .hpp-chart-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:16px}.hpp-attention-chart-grid{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}
     .hpp-chart-card{min-width:0;padding:15px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
     .hpp-chart-card h3{font-size:14px;margin-bottom:12px}
-    .hpp-chart-box{height:270px;position:relative}
+    .hpp-chart-box{height:270px;min-width:0;position:relative}.hpp-attention-chart-grid .hpp-chart-box{height:285px}
     .hpp-missing{color:var(--danger);font-weight:800}
     .hpp-upload-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
     .hpp-upload-summary>div{padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
@@ -993,13 +993,16 @@
           <div class="hpp-insight-card"><small>Margin Gross Tertinggi</small><strong>Menunggu data...</strong></div>
           <div class="hpp-insight-card"><small>Produk Terlaris</small><strong>Menunggu data...</strong></div>
         </div>
-        <div class="section-title" style="margin-top:20px"><div><h3>Produk yang Perlu Diperhatikan Gross-nya</h3><p class="muted">Prioritas produk terjual dengan Gross negatif atau persentase Gross di bawah 50%.</p></div></div>
-        <div id="hppAttentionCards" class="hpp-product-grid"><div class="dashboard-empty">Menunggu analisis...</div></div>
+        <div class="section-title" style="margin-top:20px"><div><h3>Grafik Produk yang Perlu Diperhatikan Gross-nya</h3><p class="muted">Batang menunjukkan produk prioritas; donut menunjukkan komposisi kondisi Gross produk terjual.</p></div></div>
+        <div class="hpp-chart-grid hpp-attention-chart-grid">
+          <div class="hpp-chart-card"><h3>Produk dengan Gross Terendah</h3><div class="hpp-chart-box"><canvas id="hppAttentionBarChart"></canvas></div></div>
+          <div class="hpp-chart-card"><h3>Komposisi Kondisi Gross</h3><div class="hpp-chart-box"><canvas id="hppAttentionDonutChart"></canvas></div></div>
+        </div>
         <div class="hpp-chart-grid">
           <div class="hpp-chart-card"><h3>Top Produk berdasarkan Total Gross Profit</h3><div class="hpp-chart-box"><canvas id="hppGrossChart"></canvas></div></div>
           <div class="hpp-chart-card"><h3>Komposisi Gross Profit per Kategori</h3><div class="hpp-chart-box"><canvas id="hppCategoryChart"></canvas></div></div>
         </div>
-        <div class="section-title" style="margin-top:20px"><div><h3>Analisis Per Produk</h3><p class="muted">Foto mengikuti foto menu di aplikasi kasir. Rating hanya berdasarkan persentase Gross.</p></div></div>
+        <div class="section-title" style="margin-top:20px"><div><h3>Analisis Per Produk</h3><p class="muted">Daftar produk tanpa foto. Rating hanya berdasarkan persentase Gross.</p></div></div>
         <div id="hppProductCards" class="hpp-product-grid"><div class="dashboard-empty">Memuat daftar menu...</div></div>
         <p id="hppProfitStatus" class="hint" style="margin-top:12px">Semua menu master ditampilkan, termasuk yang belum memiliki penjualan atau HPP.</p>
       </section>
@@ -3190,7 +3193,7 @@
   
               return menuImageAssets['martabak-biasa'];
           }
-  let hppGrossChart=null,hppCategoryChart=null;
+  let hppGrossChart=null,hppCategoryChart=null,hppAttentionBarChart=null,hppAttentionDonutChart=null;
   function hppRating(percent){
     if(percent===null||!Number.isFinite(percent))return {stars:0,label:'Belum ada HPP'};
     if(percent>=70)return {stars:5,label:'Sangat baik'};
@@ -3199,6 +3202,22 @@
     if(percent>=40)return {stars:2,label:'Perlu perhatian'};
     return {stars:1,label:'Rendah'};
   }
+  function renderHppAttentionCharts(productRows,attention){
+    if(typeof Chart==='undefined')return;
+    if(hppAttentionBarChart){hppAttentionBarChart.destroy();hppAttentionBarChart=null}
+    if(hppAttentionDonutChart){hppAttentionDonutChart.destroy();hppAttentionDonutChart=null}
+    const barCanvas=document.getElementById('hppAttentionBarChart'),donutCanvas=document.getElementById('hppAttentionDonutChart');
+    if(barCanvas){
+      const rows=[...attention].reverse();
+      hppAttentionBarChart=new Chart(barCanvas,{type:'bar',data:{labels:rows.map(p=>p.name),datasets:[{label:'Gross / Unit',data:rows.map(p=>p.gross),backgroundColor:rows.map(p=>p.gross<0?'#B42318':'#D9A441'),borderRadius:7,barThickness:'flex',maxBarThickness:24}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},scales:{x:{ticks:{callback:v=>new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v)},grid:{color:'rgba(128,128,128,.14)'}},y:{ticks:{autoSkip:false},grid:{display:false}}}}});
+    }
+    const sold=productRows.filter(p=>p.hasHpp&&p.qty>0);
+    const negative=sold.filter(p=>p.gross<0).length,low=sold.filter(p=>p.gross>=0&&p.grossPct<50).length,healthy=sold.filter(p=>p.grossPct>=50).length;
+    if(donutCanvas&&sold.length){
+      hppAttentionDonutChart=new Chart(donutCanvas,{type:'doughnut',data:{labels:['Gross negatif','Gross rendah (<50%)','Gross baik (≥50%)'],datasets:[{data:[negative,low,healthy],backgroundColor:['#B42318','#D9A441','#0F3D3A'],borderWidth:2,borderColor:getComputedStyle(document.body).getPropertyValue('--surface').trim()||'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:14}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' produk'}}}}});
+    }else if(donutCanvas){donutCanvas.parentElement.innerHTML='<div class="dashboard-empty">Belum ada produk terjual dengan HPP pada periode ini.</div>'}
+  }
+
   function renderHppCharts(productRows){
     if(typeof Chart==='undefined')return;
     if(hppGrossChart){hppGrossChart.destroy();hppGrossChart=null}
@@ -3224,12 +3243,10 @@
         if(!has)missing++;else{totalCost+=hpp*qty;totalGross+=totalGrossProduct;totalRevenue+=price*qty;totalQty+=qty}
         return {id:m.id,name:m.name||'Tanpa nama',category,image:getHppMenuImage({name:m.name,category,imageUrl:m.image_url||''}),price,hpp,hasHpp:has,qty,gross,totalGross:totalGrossProduct,hppPct,grossPct,rating:hppRating(grossPct)};
       });
-      const productPhoto=p=>'<img class="hpp-product-photo" src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="hpp-product-photo-fallback" style="display:none">🍽</div>';
       host.innerHTML=productRows.map(p=>{
-        const photo=productPhoto(p);
         const grossText=p.hasHpp?money(p.gross):'Belum diisi',hppText=p.hasHpp?money(p.hpp):'Belum diisi',pctText=p.grossPct===null?'—':p.grossPct.toFixed(1).replace('.',',')+'%';
         const stars=p.rating.stars?'★'.repeat(p.rating.stars)+'☆'.repeat(5-p.rating.stars):'☆☆☆☆☆';
-        return '<article class="hpp-product-card '+(p.hasHpp?'':'is-missing')+'">'+photo+'<div class="hpp-product-body"><div class="hpp-product-name">'+esc(p.name)+'</div><div class="hpp-product-category">'+esc(p.category)+'</div><div class="hpp-product-metrics"><div class="hpp-product-metric"><small>HPP / Unit</small><strong>'+(p.hasHpp?hppText:'<span class="hpp-missing">Belum diisi</span>')+'</strong></div><div class="hpp-product-metric"><small>Gross / Unit</small><strong>'+grossText+'</strong></div><div class="hpp-product-metric"><small>Qty Terjual</small><strong>'+Number(p.qty).toLocaleString('id-ID')+'</strong></div><div class="hpp-product-metric"><small>Total Gross</small><strong>'+(p.hasHpp?money(p.totalGross):'—')+'</strong></div></div><div class="hpp-product-gross"><span>Persentase Gross</span><strong>'+(p.hasHpp?pctText:'—')+'</strong></div><div class="hpp-rating"><span class="hpp-stars" title="'+esc(p.rating.label)+'">'+stars+'</span><span class="hpp-rating-label">'+esc(p.rating.label)+'</span></div></div></article>';
+        return '<article class="hpp-product-card '+(p.hasHpp?'':'is-missing')+'"><div class="hpp-product-body"><div class="hpp-product-name">'+esc(p.name)+'</div><div class="hpp-product-category">'+esc(p.category)+'</div><div class="hpp-product-metrics"><div class="hpp-product-metric"><small>HPP / Unit</small><strong>'+(p.hasHpp?hppText:'<span class="hpp-missing">Belum diisi</span>')+'</strong></div><div class="hpp-product-metric"><small>Gross / Unit</small><strong>'+grossText+'</strong></div><div class="hpp-product-metric"><small>Qty Terjual</small><strong>'+Number(p.qty).toLocaleString('id-ID')+'</strong></div><div class="hpp-product-metric"><small>Total Gross</small><strong>'+(p.hasHpp?money(p.totalGross):'—')+'</strong></div></div><div class="hpp-product-gross"><span>Persentase Gross</span><strong>'+(p.hasHpp?pctText:'—')+'</strong></div><div class="hpp-rating"><span class="hpp-stars" title="'+esc(p.rating.label)+'">'+stars+'</span><span class="hpp-rating-label">'+esc(p.rating.label)+'</span></div></div></article>';
       }).join('')||'<div class="dashboard-empty">Belum ada menu pada master menu.</div>';
       const hp=totalRevenue?totalCost/totalRevenue*100:0,gp=totalRevenue?totalGross/totalRevenue*100:0;
       document.getElementById('hppKpiRevenue').textContent=money(totalRevenue);document.getElementById('hppKpiCost').textContent=money(totalCost);document.getElementById('hppKpiGross').textContent=money(totalGross);document.getElementById('hppKpiQty').textContent=Number(totalQty).toLocaleString('id-ID');document.getElementById('hppKpiPercent').textContent=hp.toFixed(1).replace('.',',')+'% / '+gp.toFixed(1).replace('.',',')+'%';
@@ -3240,8 +3257,7 @@
         ['Produk Terlaris',bestSeller?bestSeller.name+' · '+Number(bestSeller.qty).toLocaleString('id-ID')+' terjual':'Belum ada penjualan']
       ].map(x=>'<div class="hpp-insight-card"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join('');
       const attention=productRows.filter(p=>p.hasHpp&&p.qty>0&&(p.gross<0||p.grossPct<50)).sort((a,b)=>(a.gross<0?-1:0)-(b.gross<0?-1:0)||a.grossPct-b.grossPct||b.qty-a.qty).slice(0,8);
-      const attentionHost=document.getElementById('hppAttentionCards');
-      attentionHost.innerHTML=attention.length?attention.map(p=>'<article class="hpp-product-card hpp-attention-card">'+productPhoto(p)+'<div class="hpp-product-body"><div class="hpp-product-name">'+esc(p.name)+'</div><div class="hpp-product-category">'+esc(p.category)+'</div><span class="hpp-attention-flag">'+(p.gross<0?'Gross negatif':'Margin Gross rendah')+'</span><div class="hpp-product-metrics"><div class="hpp-product-metric"><small>Gross / Unit</small><strong>'+money(p.gross)+'</strong></div><div class="hpp-product-metric"><small>Persentase Gross</small><strong>'+p.grossPct.toFixed(1).replace('.',',')+'%</strong></div><div class="hpp-product-metric"><small>Qty Terjual</small><strong>'+Number(p.qty).toLocaleString('id-ID')+'</strong></div><div class="hpp-product-metric"><small>Total Gross</small><strong>'+money(p.totalGross)+'</strong></div></div></div></article>').join(''):'<div class="dashboard-empty">Tidak ada produk terjual dengan Gross negatif atau margin di bawah 50% pada filter ini.</div>';
+      renderHppAttentionCharts(productRows,attention);
       renderHppCharts(productRows);
       document.getElementById('hppProfitStatus').textContent=products.length+' menu ditampilkan · '+missing+' menu belum memiliki HPP · '+attention.length+' produk perlu perhatian Gross · Qty dan analisis mengikuti seluruh metode pembayaran sesuai periode serta outlet terpilih.';
     }catch(error){if(token===hppLoadToken){host.innerHTML='<div class="dashboard-empty">Gagal memuat: '+esc(error.message||error)+'</div>';notify('Kalkulator HPP gagal dimuat: '+(error.message||error),'err')}}
