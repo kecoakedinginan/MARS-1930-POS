@@ -3344,7 +3344,10 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'))}});
 
   sb.auth.getSession().then(({data})=>{currentSession=data?.session||null;if(data.session)enterApp()});
-  sb.auth.onAuthStateChange((_event,session)=>{currentSession=session||null;if(session)enterApp()});
+  sb.auth.onAuthStateChange((event,session)=>{
+    currentSession=session||null;
+    if(event==='SIGNED_OUT')showAuth();
+  });
 
   // Turn dense data cards into mobile-only launchers. Original DOM is retained,
   // so current data and existing chart/table renderers remain the source of truth.
