@@ -3023,9 +3023,12 @@
     }catch(e){console.error(e);notify('Export PowerPoint gagal: '+(e.message||e),'err')}finally{btn.disabled=false;btn.textContent='Export PowerPoint'}
   }
 
-  let productHppByName={},pendingHppUpload=null,hppLoadToken=0;
+  let productHppByKey={},pendingHppUpload=null,hppLoadToken=0;
   const HPP_STORAGE_PATH='hpp-real.json';
-  function normalizeHppName(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('id-ID')}
+  function normalizeHppName(value){return String(value??'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase('id-ID')}
+  function hppCategoryName(menu){const categoryId=menu?.category_id??menu?.categoryId;return String(menu?.categories?.name||categories.find(c=>String(c.id)===String(categoryId))?.name||'').trim()}
+  function hppProductKey(name,category){return normalizeHppName(name)+'::'+normalizeHppName(category)}
+  function hppMenuKey(menu){return hppProductKey(menu?.name,hppCategoryName(menu))}
   function parseHppAmount(value){if(typeof value==='number'&&Number.isFinite(value))return Math.round(value);const raw=String(value??'').trim(),digits=raw.replace(/[^0-9]/g,'');return raw&&digits?Number(digits):null}
   function populateHppProfitOutlet(){
     const el=document.getElementById('hppProfitOutlet');if(!el)return;const current=el.value;
@@ -3035,9 +3038,17 @@
     if(!a.value)a.value=document.getElementById('reportStart')?.value||range.start;if(!b.value)b.value=document.getElementById('reportEnd')?.value||range.end;
   }
   async function loadStoredHpp(){
-    try{const {data,error}=await sb.storage.from('app-assets').download(HPP_STORAGE_PATH);
-      if(error){if(/not found|object not found|404/i.test(error.message||'')){productHppByName={};return}throw error}
-      const parsed=JSON.parse(await data.text());productHppByName=parsed?.hpp_by_product&&typeof parsed.hpp_by_product==='object'?parsed.hpp_by_product:(parsed&&typeof parsed==='object'?parsed:{});
+    try{
+      const {data,error}=await sb.storage.from('app-assets').download(HPP_STORAGE_PATH);
+      if(error){if(/not found|object not found|404/i.test(error.message||'')){productHppByKey={};return}throw error}
+      const parsed=JSON.parse(await data.text()),stored=parsed?.hpp_by_product&&typeof parsed.hpp_by_product==='object'?parsed.hpp_by_product:(parsed&&typeof parsed==='object'?parsed:{});
+      const next={};
+      Object.entries(stored).forEach(([key,value])=>{
+        if(key.includes('::')){next[key]=value;return}
+        const matches=menuItems.filter(m=>normalizeHppName(m.name)===normalizeHppName(key));
+        if(matches.length===1)next[hppMenuKey(matches[0])]=value;
+      });
+      productHppByKey=next;
     }catch(error){notify('Data HPP cloud gagal dimuat: '+(error.message||error),'err')}
   }
   async function previewHppUpload(){
@@ -3046,23 +3057,28 @@
     try{
       if(typeof XLSX==='undefined')throw new Error('Modul Excel belum termuat. Refresh halaman lalu coba lagi.');
       const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheet=wb.Sheets[wb.SheetNames[0]];if(!sheet)throw new Error('Sheet pertama tidak ditemukan.');
-      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});let header=rows.findIndex(r=>normalizeImportHeader(r[1])==='NAMA PRODUK'&&normalizeImportHeader(r[6])==='HPP');if(header<0)header=0;
-      const values=new Map(),duplicates=[];rows.slice(header+1).forEach((r,i)=>{const name=String(r[1]??'').trim(),hpp=parseHppAmount(r[6]),key=normalizeHppName(name);if(!key||hpp===null)return;if(values.has(key))duplicates.push(name);values.set(key,{name,hpp})});
-      if(!values.size)throw new Error('Tidak ada data yang terbaca dari kolom B (nama produk) dan G (HPP).');
-      const matches=[],unmatched=[];values.forEach((v,k)=>menuItems.some(m=>normalizeHppName(m.name)===k)?matches.push(v):unmatched.push(v));
-      if(!matches.length)throw new Error('Tidak ada nama produk pada file yang cocok dengan master menu MARS.');
+      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});let header=rows.findIndex(r=>normalizeImportHeader(r[1])==='NAMA PRODUK'&&normalizeImportHeader(r[2])==='KATEGORI'&&normalizeImportHeader(r[6])==='HPP');if(header<0)throw new Error('Header kolom B (NAMA PRODUK), C (KATEGORI), dan G (HPP) tidak ditemukan.');
+      const values=new Map(),duplicates=[];rows.slice(header+1).forEach(r=>{
+        const name=String(r[1]??'').trim(),category=String(r[2]??'').trim(),hpp=parseHppAmount(r[6]),key=hppProductKey(name,category);
+        if(!normalizeHppName(name)||!normalizeHppName(category)||hpp===null)return;
+        if(values.has(key))duplicates.push(name+' / '+category);
+        values.set(key,{name,category,hpp});
+      });
+      if(!values.size)throw new Error('Tidak ada data yang terbaca dari kolom B, C, dan G.');
+      const matches=[],unmatched=[];values.forEach(v=>menuItems.some(m=>hppMenuKey(m)===hppProductKey(v.name,v.category))?matches.push(v):unmatched.push(v));
+      if(!matches.length)throw new Error('Tidak ada kombinasi nama produk dan kategori yang cocok dengan master menu MARS.');
       pendingHppUpload={matches,unmatched,duplicates,fileName:file.name};
-      host.innerHTML='<strong>'+esc(file.name)+'</strong><div class="hpp-upload-summary"><div><strong>'+matches.length+'</strong><div class="hint">Nama menu cocok</div></div><div><strong>'+unmatched.length+'</strong><div class="hint">Tidak ditemukan</div></div><div><strong>'+duplicates.length+'</strong><div class="hint">Nama duplikat</div></div></div><p class="hint" style="margin-top:9px">Hanya '+matches.length+' HPP yang cocok akan diperbarui. Nama yang tidak cocok dilewati.</p>';apply.disabled=false;
+      host.innerHTML='<strong>'+esc(file.name)+'</strong><div class="hpp-upload-summary"><div><strong>'+matches.length+'</strong><div class="hint">Nama + kategori cocok</div></div><div><strong>'+unmatched.length+'</strong><div class="hint">Tidak ditemukan</div></div><div><strong>'+duplicates.length+'</strong><div class="hint">Duplikat nama + kategori</div></div></div><p class="hint" style="margin-top:9px">Hanya '+matches.length+' kombinasi nama + kategori yang cocok akan diperbarui. Data yang tidak cocok dilewati.</p>';apply.disabled=false;
     }catch(error){host.textContent=error.message||'File tidak dapat dibaca.';notify(host.textContent,'err')}
   }
   async function applyHppUpload(){
-    if(!pendingHppUpload)return;const next={...productHppByName};pendingHppUpload.matches.forEach(v=>next[normalizeHppName(v.name)]=Math.max(0,v.hpp));
+    if(!pendingHppUpload)return;const next={...productHppByKey};pendingHppUpload.matches.forEach(v=>next[hppProductKey(v.name,v.category)]=Math.max(0,v.hpp));
     const btn=document.getElementById('hppApplyUpload');btn.disabled=true;btn.textContent='Menyimpan...';
     try{
-      const payload={version:1,updated_at:new Date().toISOString(),hpp_by_product:next};
+      const payload={version:2,updated_at:new Date().toISOString(),hpp_by_product:next};
       const {error}=await sb.storage.from('app-assets').upload(HPP_STORAGE_PATH,new Blob([JSON.stringify(payload)],{type:'application/json'}),{contentType:'application/json',upsert:true,cacheControl:'0'});if(error)throw error;
-      productHppByName=next;const count=pendingHppUpload.matches.length;pendingHppUpload=null;document.getElementById('hppUploadFile').value='';
-      document.getElementById('hppUploadPreview').textContent='HPP berhasil diperbarui. Menu diperbarui dari file ini: '+count+'.';notify('HPP produk berhasil diperbarui.');await loadHppProfit();
+      productHppByKey=next;const count=pendingHppUpload.matches.length;pendingHppUpload=null;document.getElementById('hppUploadFile').value='';
+      document.getElementById('hppUploadPreview').textContent='HPP berhasil diperbarui berdasarkan nama produk dan kategori. Menu diperbarui: '+count+'.';notify('HPP produk berhasil diperbarui.');await loadHppProfit();
     }catch(error){notify('Gagal menyimpan HPP: '+(error.message||error),'err')}
     finally{btn.disabled=!pendingHppUpload;btn.textContent='Terapkan HPP yang Cocok'}
   }
@@ -3070,13 +3086,14 @@
     const token=++hppLoadToken,host=document.getElementById('hppProfitRows');if(!host)return;host.innerHTML='<tr><td colspan="8" class="dashboard-empty">Memuat data...</td></tr>';
     const outlet=document.getElementById('hppProfitOutlet')?.value||'',start=document.getElementById('hppProfitStart')?.value||'',end=document.getElementById('hppProfitEnd')?.value||'';
     try{
-      const rows=await fetchReportData(outlet,start,end);if(token!==hppLoadToken)return;const qtyMap=new Map();rows.forEach(r=>(r.items||[]).forEach(i=>{const k=normalizeHppName(i.name);qtyMap.set(k,(qtyMap.get(k)||0)+Number(i.qty||0))}));
-      const products=[...menuItems].sort((a,b)=>String(a.categories?.name||'Tanpa kategori').localeCompare(String(b.categories?.name||'Tanpa kategori'),'id')||String(a.name||'').localeCompare(String(b.name||''),'id'));
+      const rows=await fetchReportData(outlet,start,end);if(token!==hppLoadToken)return;const qtyMap=new Map();
+      rows.forEach(r=>(r.items||[]).forEach(i=>{const k=i.id?'id:'+i.id:'key:'+hppProductKey(i.name,i.category);qtyMap.set(k,(qtyMap.get(k)||0)+Number(i.qty||0))}));
+      const products=[...menuItems].sort((a,b)=>hppCategoryName(a).localeCompare(hppCategoryName(b),'id')||String(a.name||'').localeCompare(String(b.name||''),'id'));
       let totalRevenue=0,totalCost=0,totalGross=0,missing=0;
       host.innerHTML=products.map(m=>{
-        const k=normalizeHppName(m.name),has=Object.prototype.hasOwnProperty.call(productHppByName,k),hpp=has?Number(productHppByName[k]):null,price=Number(m.price||0),qty=qtyMap.get(k)||0,gross=has?price-hpp:null,profit=has?gross*qty:null,hppPct=has&&price>0?hpp/price*100:null,grossPct=has&&price>0?gross/price*100:null;
+        const key=hppMenuKey(m),has=Object.prototype.hasOwnProperty.call(productHppByKey,key),hpp=has?Number(productHppByKey[key]):null,price=Number(m.price||0),qty=qtyMap.get(m.id?'id:'+m.id:'key:'+key)||0,gross=has?price-hpp:null,profit=has?gross*qty:null,hppPct=has&&price>0?hpp/price*100:null,grossPct=has&&price>0?gross/price*100:null,category=hppCategoryName(m)||'Tanpa kategori';
         if(!has)missing++;else{totalCost+=hpp*qty;totalGross+=profit;totalRevenue+=price*qty}
-        return '<tr><td><strong>'+esc(m.name)+'</strong></td><td>'+esc(m.categories?.name||'Tanpa kategori')+'</td><td>'+money(price)+'</td><td>'+(has?money(hpp):'<span class="hpp-missing">Belum diisi</span>')+'</td><td>'+(has?money(gross):'—')+'</td><td>'+(has?money(profit):'—')+'</td><td>'+(hppPct===null?'—':hppPct.toFixed(1).replace('.',',')+'%')+'</td><td>'+(grossPct===null?'—':grossPct.toFixed(1).replace('.',',')+'%')+'</td></tr>';
+        return '<tr><td><strong>'+esc(m.name)+'</strong></td><td>'+esc(category)+'</td><td>'+money(price)+'</td><td>'+(has?money(hpp):'<span class="hpp-missing">Belum diisi</span>')+'</td><td>'+(has?money(gross):'—')+'</td><td>'+(has?money(profit):'—')+'</td><td>'+(hppPct===null?'—':hppPct.toFixed(1).replace('.',',')+'%')+'</td><td>'+(grossPct===null?'—':grossPct.toFixed(1).replace('.',',')+'%')+'</td></tr>';
       }).join('')||'<tr><td colspan="8" class="dashboard-empty">Belum ada menu pada master menu.</td></tr>';
       const hp=totalRevenue?totalCost/totalRevenue*100:0,gp=totalRevenue?totalGross/totalRevenue*100:0;
       document.getElementById('hppKpiRevenue').textContent=money(totalRevenue);document.getElementById('hppKpiCost').textContent=money(totalCost);document.getElementById('hppKpiGross').textContent=money(totalGross);document.getElementById('hppKpiPercent').textContent=hp.toFixed(1).replace('.',',')+'% / '+gp.toFixed(1).replace('.',',')+'%';
