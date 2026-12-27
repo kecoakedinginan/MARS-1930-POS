@@ -1185,7 +1185,7 @@
       </section>
 
       <section id="tab-reports" class="card hidden">
-        <div class="section-title"><div><h2>Laporan</h2><p class="muted">Laporan operasional dari data transaksi Supabase.</p></div><div class="report-export-actions"><button class="secondary desktop-product-export" type="button" onclick="exportProductSalesXlsx()">Export Excel Per Produk</button><button class="secondary" type="button" onclick="exportReportXlsx()">Export Excel</button></div></div>
+        <div class="section-title"><div><h2>Laporan</h2><p class="muted">Laporan operasional dari data transaksi Supabase.</p></div><div class="report-export-actions"><button class="secondary desktop-product-export" type="button" onclick="copyProductSalesQty()">Copy Qty</button><button class="secondary desktop-product-export" type="button" onclick="exportProductSalesXlsx()">Export Excel Per Produk</button><button class="secondary" type="button" onclick="exportReportXlsx()">Export Excel</button></div></div>
         <div class="card" style="box-shadow:none;margin-top:14px;background:var(--surface2)">
           <div class="grid grid3">
             <div><label>Outlet</label><select id="reportOutlet"><option value="">Semua outlet</option></select></div>
@@ -2671,6 +2671,46 @@
     const colors=['#6c151e','#0f3d3a','#c18b65','#9b5960','#527b72'];
     const datasets=outletKeys.map((id,i)=>({label:rows.find(r=>r.outlet_id===id)?.outlets?.name||('Outlet '+(i+1)),data:keys.map(k=>rows.filter(r=>r.outlet_id===id&&reportDayKey(r.created_at)===k).reduce((s,r)=>s+Number(r.total||0),0)),borderColor:colors[i%colors.length],backgroundColor:colors[i%colors.length],tension:.3,borderWidth:2,fill:false}));
     outletLineChart=new Chart(document.getElementById('outletLineChart'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}}}}});
+  }
+
+  async function copyProductSalesQty(){
+    const button=[...document.querySelectorAll('button')].find(el=>el.getAttribute('onclick')==='copyProductSalesQty()');
+    if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Menyiapkan Qty...'}
+    try{
+      const outletId=document.getElementById('reportOutlet')?.value||'';
+      const startDate=document.getElementById('reportStart')?.value||'';
+      const endDate=document.getElementById('reportEnd')?.value||'';
+      if(startDate&&endDate&&startDate>endDate){notify('Tanggal mulai tidak boleh melewati tanggal akhir.','err');return}
+      const rows=await fetchReportData(outletId,startDate,endDate);
+      const grouped=new Map();
+      const makeKey=(name,category)=>String(name||'').trim().toLocaleLowerCase('id-ID')+'|'+String(category||'Tanpa kategori').trim().toLocaleLowerCase('id-ID');
+      (menuItems||[]).forEach(menu=>{
+        const name=String(menu.name||'').trim();if(!name)return;
+        const category=String(menu.categories?.name||'Tanpa kategori').trim()||'Tanpa kategori';
+        grouped.set(makeKey(name,category),{name,category,qty:0});
+      });
+      rows.forEach(row=>(row.items||[]).forEach(item=>{
+        const name=String(item.name||'Produk').trim()||'Produk';
+        const category=String(item.category||'Tanpa kategori').trim()||'Tanpa kategori';
+        const key=makeKey(name,category);
+        if(!grouped.has(key))grouped.set(key,{name,category,qty:0});
+        grouped.get(key).qty+=Number(item.qty||0);
+      }));
+      const products=[...grouped.values()].sort((a,b)=>a.category.localeCompare(b.category,'id')||a.name.localeCompare(b.name,'id'));
+      if(!products.length){notify('Daftar menu belum tersedia. Coba muat ulang Admin Panel.','err');return}
+      const qtyText=products.map(p=>String(p.qty)).join('\n');
+      if(navigator.clipboard&&window.isSecureContext){
+        await navigator.clipboard.writeText(qtyText);
+      }else{
+        const temp=document.createElement('textarea');
+        temp.value=qtyText;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';temp.style.left='-9999px';
+        document.body.appendChild(temp);temp.select();
+        const copied=document.execCommand('copy');temp.remove();
+        if(!copied)throw new Error('Browser tidak mengizinkan akses clipboard. Gunakan HTTPS atau izinkan akses clipboard.');
+      }
+      notify('Berhasil menyalin '+products.length+' baris QTY. Silakan paste ke Excel.');
+    }catch(error){console.error(error);notify('Copy Qty gagal: '+(error.message||error),'err')}
+    finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Copy Qty'}}
   }
 
   async function exportProductSalesXlsx(){
